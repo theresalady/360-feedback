@@ -1,0 +1,313 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Orbit360 executive dashboard</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#0F766E}a:hover{color:#115E59}
+.hm td,.hm th{border-bottom:1px solid #E2E8F0}
+.hm tbody tr:last-child td,.hm tbody tr:last-child th{border-bottom:0}
+.hm{border-collapse:separate;border-spacing:0;overflow:clip}
+</style>
+</helmet>
+
+<div style="font-family: Inter, system-ui, -apple-system, 'Segoe UI', sans-serif; color: #0F172A; background: #F8FAFC; display: flex; flex-wrap: wrap; align-items: stretch; font-size: 14px; line-height: 1.45">
+<nav aria-label="Admin" style="flex: 1 0 232px; max-width: 100%; box-sizing: border-box; background: #FFFFFF; border-right: 1px solid #E2E8F0; padding: 20px 12px; display: flex; flex-direction: column; gap: 20px">
+<a href="Main.dc.html" style="display: flex; align-items: center; gap: 10px; padding: 0 10px 8px; text-decoration: none; color: #0F172A"><svg viewBox="0 0 32 32" aria-hidden="true" style="width: 32px; height: 32px; flex: none"><rect width="32" height="32" rx="8" fill="#0F766E"></rect><circle cx="16" cy="16" r="4" fill="#FFFFFF"></circle><ellipse cx="16" cy="16" rx="11" ry="6" fill="none" stroke="#A7F3D0" stroke-width="2" transform="rotate(-30 16 16)"></ellipse></svg><span style="font-size: 17px; font-weight: 600; letter-spacing: -0.01em">Orbit360</span></a>
+<div style="display: flex; flex-direction: column; gap: 2px"><div style="padding: 0 12px 6px; font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #64748B">Insights</div>
+<a href="Main.dc.html" style="display: flex; align-items: center; min-height: 40px; padding: 0 12px; border-radius: 6px; font-weight: 500; text-decoration: none; color: #134E4A; background: #F0FDFA">Executive dashboard</a>
+<a href="Results.dc.html" style="display: flex; align-items: center; min-height: 40px; padding: 0 12px; border-radius: 6px; font-weight: 500; text-decoration: none; color: #334155; background: transparent">Individual results</a>
+</div>
+<div style="display: flex; flex-direction: column; gap: 2px"><div style="padding: 0 12px 6px; font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #64748B">Cycle</div>
+<a href="Monitoring.dc.html" style="display: flex; align-items: center; min-height: 40px; padding: 0 12px; border-radius: 6px; font-weight: 500; text-decoration: none; color: #334155; background: transparent">Monitoring</a>
+<a href="Assignments.dc.html" style="display: flex; align-items: center; min-height: 40px; padding: 0 12px; border-radius: 6px; font-weight: 500; text-decoration: none; color: #334155; background: transparent">Assignments</a>
+</div>
+<div style="display: flex; flex-direction: column; gap: 2px"><div style="padding: 0 12px 6px; font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #64748B">Master data</div>
+<a href="Employees.dc.html" style="display: flex; align-items: center; min-height: 40px; padding: 0 12px; border-radius: 6px; font-weight: 500; text-decoration: none; color: #334155; background: transparent">Employees</a>
+<a href="QuestionnaireAdmin.dc.html" style="display: flex; align-items: center; min-height: 40px; padding: 0 12px; border-radius: 6px; font-weight: 500; text-decoration: none; color: #334155; background: transparent">Questionnaire</a>
+</div>
+</nav>
+<main id="top" style="flex: 999 1 560px; min-width: 0; box-sizing: border-box; padding: 32px; display: flex; flex-direction: column; gap: 24px">
+<header style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px 24px"><div style="display: flex; flex-direction: column; gap: 4px; min-width: 0"><h1 style="margin: 0; font-size: 22px; font-weight: 600; letter-spacing: -0.01em; line-height: 1.25">Executive dashboard</h1><p style="margin: 0; color: #475569">Semester II 2026 · 16 Nov 2026 – 31 Dec 2026 · submitted assessments only</p></div>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px"><button type="button" style="display: inline-flex; align-items: center; height: 40px; padding: 0 14px; border: 1px solid #CBD5E1; border-radius: 6px; background: #FFFFFF; font: inherit; font-weight: 500; color: #0F172A">All departments</button><button type="button" style="display: inline-flex; align-items: center; height: 40px; padding: 0 14px; border: 1px solid #CBD5E1; border-radius: 6px; background: #FFFFFF; font: inherit; font-weight: 500; color: #0F172A">Export</button></div></header>
+<section aria-label="Overview" style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 12px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr)); overflow: hidden">
+<div style="padding: 20px; display: flex; flex-direction: column; gap: 6px; border-left: 1px solid #E2E8F0; margin-left: -1px; background: #FFFFFF"><div style="font-size: 12px; font-weight: 500; color: #475569">Employees</div><div style="font-size: 28px; font-weight: 600; line-height: 1; letter-spacing: -0.02em; font-variant-numeric: tabular-nums">48</div><div style="font-size: 12px; color: #475569">All departments</div></div>
+<div style="padding: 20px; display: flex; flex-direction: column; gap: 6px; border-left: 1px solid #E2E8F0; margin-left: -1px; background: #FFFFFF"><div style="font-size: 12px; font-weight: 500; color: #475569">Evaluated leaders</div><div style="font-size: 28px; font-weight: 600; line-height: 1; letter-spacing: -0.02em; font-variant-numeric: tabular-nums">8</div><div style="font-size: 12px; color: #475569">receiving feedback</div></div>
+<div style="padding: 20px; display: flex; flex-direction: column; gap: 6px; border-left: 1px solid #E2E8F0; margin-left: -1px; background: #FFFFFF"><div style="font-size: 12px; font-weight: 500; color: #475569">Assignments</div><div style="font-size: 28px; font-weight: 600; line-height: 1; letter-spacing: -0.02em; font-variant-numeric: tabular-nums">80</div><div style="font-size: 12px; color: #475569">evaluator → leader</div></div>
+<div style="padding: 20px; display: flex; flex-direction: column; gap: 6px; border-left: 1px solid #E2E8F0; margin-left: -1px; background: #FFFFFF"><div style="font-size: 12px; font-weight: 500; color: #475569">Completed</div><div style="font-size: 28px; font-weight: 600; line-height: 1; letter-spacing: -0.02em; font-variant-numeric: tabular-nums">60</div><div style="font-size: 12px; color: #475569">10 in progress · 10 not started</div></div>
+<div style="padding: 20px; display: flex; flex-direction: column; gap: 6px; border-left: 1px solid #E2E8F0; margin-left: -1px; background: #FFFFFF"><div style="font-size: 12px; font-weight: 500; color: #475569">Completion rate</div><div style="font-size: 28px; font-weight: 600; line-height: 1; letter-spacing: -0.02em; font-variant-numeric: tabular-nums">75%</div><div style="font-size: 12px; color: #475569">60 of 80</div></div>
+<div style="padding: 20px; display: flex; flex-direction: column; gap: 6px; border-left: 1px solid #E2E8F0; margin-left: -1px; background: #F0FDFA"><div style="font-size: 12px; font-weight: 500; color: #475569">Overall competency score</div><div style="font-size: 28px; font-weight: 600; line-height: 1; letter-spacing: -0.02em; font-variant-numeric: tabular-nums">3.69</div><div style="font-size: 12px; color: #475569">420 ratings · scale 1–5</div></div>
+</section>
+<section aria-label="Key facts" style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 12px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); overflow: hidden">
+<div style="padding: 18px 20px; display: flex; align-items: center; gap: 12px; border-left: 1px solid #E2E8F0; margin-left: -1px"><span style="width: 10px; height: 10px; border-radius: 999px; background: #047857; flex: none"></span><div style="flex: 1 1 0; min-width: 0; display: flex; flex-direction: column"><span style="font-size: 12px; font-weight: 500; color: #475569">Highest competency</span><span style="font-size: 16px; font-weight: 600">Customer Focus</span></div><span style="font-size: 20px; font-weight: 600; font-variant-numeric: tabular-nums">3.85</span></div>
+<div style="padding: 18px 20px; display: flex; align-items: center; gap: 12px; border-left: 1px solid #E2E8F0; margin-left: -1px"><span style="width: 10px; height: 10px; border-radius: 999px; background: #B45309; flex: none"></span><div style="flex: 1 1 0; min-width: 0; display: flex; flex-direction: column"><span style="font-size: 12px; font-weight: 500; color: #475569">Lowest competency</span><span style="font-size: 16px; font-weight: 600">EI &amp; Communication</span></div><span style="font-size: 20px; font-weight: 600; font-variant-numeric: tabular-nums">3.52</span></div>
+<div style="padding: 18px 20px; display: flex; align-items: center; gap: 12px; border-left: 1px solid #E2E8F0; margin-left: -1px"><span style="width: 10px; height: 10px; border-radius: 999px; background: #94A3B8; flex: none"></span><div style="flex: 1 1 0; min-width: 0; display: flex; flex-direction: column"><span style="font-size: 12px; font-weight: 500; color: #475569">Below benchmark 3.0</span><span style="font-size: 16px; font-weight: 600">None</span></div><span style="font-size: 20px; font-weight: 600; font-variant-numeric: tabular-nums">0 of 7</span></div>
+</section>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr)); gap: 24px; align-items: start"><section style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 12px; padding: 20px; box-sizing: border-box; min-width: 0; display: flex; flex-direction: column; gap: 12px"><div style="display: flex; flex-direction: column; gap: 4px"><h2 style="margin: 0; font-size: 15px; font-weight: 600; line-height: 1.3">Competency overview</h2><p style="margin: 0; font-size: 13px; line-height: 1.4; color: #475569">Average score, 0–5, against the 3.0 benchmark.</p></div><svg viewBox="0 0 460 350" role="img" aria-label="Radar chart of seven competencies on a 0 to 5 scale: Agility 3.70, Customer Focus 3.85, Excellence 3.83, Stewardship 3.80, EI &amp; Communication 3.52, Leadership 3.55, Business Acumen 3.57. Benchmark 3.0." style="width: 100%; height: auto; max-height: 360px; font-family: Inter, system-ui, -apple-system, 'Segoe UI', sans-serif">
+<polygon points="230.0,146.4 248.5,155.3 253.0,175.3 240.2,191.3 219.8,191.3 207.0,175.3 211.5,155.3" fill="none" stroke="#E2E8F0" stroke-width="1"></polygon>
+<polygon points="230.0,122.8 266.9,140.6 276.0,180.5 250.5,212.5 209.5,212.5 184.0,180.5 193.1,140.6" fill="none" stroke="#E2E8F0" stroke-width="1"></polygon>
+<polygon points="230.0,99.2 285.4,125.9 299.0,185.8 260.7,233.8 199.3,233.8 161.0,185.8 174.6,125.9" fill="none" stroke="#E2E8F0" stroke-width="1"></polygon>
+<polygon points="230.0,75.6 303.8,111.1 322.0,191.0 271.0,255.1 189.0,255.1 138.0,191.0 156.2,111.1" fill="none" stroke="#E2E8F0" stroke-width="1"></polygon>
+<polygon points="230.0,52.0 322.3,96.4 345.0,196.3 281.2,276.3 178.8,276.3 115.0,196.3 137.7,96.4" fill="none" stroke="#E2E8F0" stroke-width="1"></polygon>
+<line x1="230" y1="170" x2="230.0" y2="52.0" stroke="#E2E8F0" stroke-width="1"></line>
+<line x1="230" y1="170" x2="322.3" y2="96.4" stroke="#E2E8F0" stroke-width="1"></line>
+<line x1="230" y1="170" x2="345.0" y2="196.3" stroke="#E2E8F0" stroke-width="1"></line>
+<line x1="230" y1="170" x2="281.2" y2="276.3" stroke="#E2E8F0" stroke-width="1"></line>
+<line x1="230" y1="170" x2="178.8" y2="276.3" stroke="#E2E8F0" stroke-width="1"></line>
+<line x1="230" y1="170" x2="115.0" y2="196.3" stroke="#E2E8F0" stroke-width="1"></line>
+<line x1="230" y1="170" x2="137.7" y2="96.4" stroke="#E2E8F0" stroke-width="1"></line>
+<text x="234" y="149.4" font-size="9" fill="#475569">1</text>
+<text x="234" y="125.8" font-size="9" fill="#475569">2</text>
+<text x="234" y="102.2" font-size="9" fill="#475569">3</text>
+<text x="234" y="78.6" font-size="9" fill="#475569">4</text>
+<text x="234" y="55.0" font-size="9" fill="#475569">5</text>
+<polygon points="230.0,99.2 285.4,125.9 299.0,185.8 260.7,233.8 199.3,233.8 161.0,185.8 174.6,125.9" fill="none" stroke="#334155" stroke-width="1.5" stroke-dasharray="5 4"></polygon>
+<polygon points="230.0,82.7 301.0,113.3 318.2,190.1 268.9,250.8 194.0,244.8 148.3,188.6 164.2,117.5" fill="#0F766E" fill-opacity="0.14" stroke="#0F766E" stroke-width="2"></polygon>
+<circle cx="230.0" cy="82.7" r="3.5" fill="#0F766E" stroke="#FFFFFF" stroke-width="1.5"></circle>
+<circle cx="301.0" cy="113.3" r="3.5" fill="#0F766E" stroke="#FFFFFF" stroke-width="1.5"></circle>
+<circle cx="318.2" cy="190.1" r="3.5" fill="#0F766E" stroke="#FFFFFF" stroke-width="1.5"></circle>
+<circle cx="268.9" cy="250.8" r="3.5" fill="#0F766E" stroke="#FFFFFF" stroke-width="1.5"></circle>
+<circle cx="194.0" cy="244.8" r="3.5" fill="#0F766E" stroke="#FFFFFF" stroke-width="1.5"></circle>
+<circle cx="148.3" cy="188.6" r="3.5" fill="#0F766E" stroke="#FFFFFF" stroke-width="1.5"></circle>
+<circle cx="164.2" cy="117.5" r="3.5" fill="#0F766E" stroke="#FFFFFF" stroke-width="1.5"></circle>
+<text x="230.0" y="34.8" text-anchor="middle" font-size="12" font-weight="500" fill="#0F172A"><tspan x="230.0" dy="0">Agility</tspan></text>
+<text x="338.9" y="81.2" text-anchor="start" font-size="12" font-weight="500" fill="#0F172A"><tspan x="338.9" dy="0">Customer</tspan><tspan x="338.9" dy="14">Focus</tspan></text>
+<text x="365.7" y="205.0" text-anchor="start" font-size="12" font-weight="500" fill="#0F172A"><tspan x="365.7" dy="0">Excellence</tspan></text>
+<text x="290.4" y="299.5" text-anchor="start" font-size="12" font-weight="500" fill="#0F172A"><tspan x="290.4" dy="0">Stewardship</tspan></text>
+<text x="169.6" y="293.5" text-anchor="end" font-size="12" font-weight="500" fill="#0F172A"><tspan x="169.6" dy="0">EI &amp;</tspan><tspan x="169.6" dy="14">Communication</tspan></text>
+<text x="94.3" y="205.0" text-anchor="end" font-size="12" font-weight="500" fill="#0F172A"><tspan x="94.3" dy="0">Leadership</tspan></text>
+<text x="121.1" y="81.2" text-anchor="end" font-size="12" font-weight="500" fill="#0F172A"><tspan x="121.1" dy="0">Business</tspan><tspan x="121.1" dy="14">Acumen</tspan></text>
+</svg><div style="display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 12px; color: #334155"><span style="display: inline-flex; align-items: center; gap: 6px"><span style="width: 10px; height: 10px; border-radius: 2px; background: #0F766E"></span>All departments</span><span style="display: inline-flex; align-items: center; gap: 6px"><span style="width: 10px; height: 10px; border-radius: 2px; background: #334155"></span>Benchmark 3.0 (Memenuhi ekspektasi), dashed</span></div></section>
+<section style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 12px; padding: 20px; box-sizing: border-box; min-width: 0; display: flex; flex-direction: column; gap: 12px"><div style="display: flex; flex-direction: column; gap: 4px"><h2 style="margin: 0; font-size: 15px; font-weight: 600; line-height: 1.3">Competency performance</h2><p style="margin: 0; font-size: 13px; line-height: 1.4; color: #475569">Average score and difference from 3.0.</p></div><svg viewBox="0 0 560 334" role="img" aria-label="Average score per competency against the 3.0 benchmark: Agility 3.70, Customer Focus 3.85, Excellence 3.83, Stewardship 3.80, EI &amp; Communication 3.52, Leadership 3.55, Business Acumen 3.57." style="width: 100%; height: auto; font-family: Inter, system-ui, -apple-system, 'Segoe UI', sans-serif">
+<line x1="140.0" y1="26" x2="140.0" y2="306" stroke="#E2E8F0" stroke-width="1"></line><text x="140.0" y="324" text-anchor="middle" font-size="11" fill="#475569">0</text>
+<line x1="206.8" y1="26" x2="206.8" y2="306" stroke="#E2E8F0" stroke-width="1"></line><text x="206.8" y="324" text-anchor="middle" font-size="11" fill="#475569">1</text>
+<line x1="273.6" y1="26" x2="273.6" y2="306" stroke="#E2E8F0" stroke-width="1"></line><text x="273.6" y="324" text-anchor="middle" font-size="11" fill="#475569">2</text>
+<line x1="340.4" y1="26" x2="340.4" y2="306" stroke="#E2E8F0" stroke-width="1"></line><text x="340.4" y="324" text-anchor="middle" font-size="11" fill="#475569">3</text>
+<line x1="407.2" y1="26" x2="407.2" y2="306" stroke="#E2E8F0" stroke-width="1"></line><text x="407.2" y="324" text-anchor="middle" font-size="11" fill="#475569">4</text>
+<line x1="474.0" y1="26" x2="474.0" y2="306" stroke="#E2E8F0" stroke-width="1"></line><text x="474.0" y="324" text-anchor="middle" font-size="11" fill="#475569">5</text>
+<text x="130" y="50" text-anchor="end" font-size="12" fill="#0F172A">Agility</text>
+<path d="M140,38 h243.2 a4,4 0 0 1 4,4 v8 a4,4 0 0 1 -4,4 h-243.2 z" fill="#0F766E"></path>
+<text x="394.2" y="50" font-size="12" fill="#0F172A"><tspan font-weight="600">3.70</tspan><tspan fill="#475569"> (+0.70)</tspan></text>
+<text x="130" y="90" text-anchor="end" font-size="12" fill="#0F172A">Customer Focus</text>
+<path d="M140,78 h253.2 a4,4 0 0 1 4,4 v8 a4,4 0 0 1 -4,4 h-253.2 z" fill="#0F766E"></path>
+<text x="404.2" y="90" font-size="12" fill="#0F172A"><tspan font-weight="600">3.85</tspan><tspan fill="#475569"> (+0.85)</tspan></text>
+<text x="130" y="130" text-anchor="end" font-size="12" fill="#0F172A">Excellence</text>
+<path d="M140,118 h252.1 a4,4 0 0 1 4,4 v8 a4,4 0 0 1 -4,4 h-252.1 z" fill="#0F766E"></path>
+<text x="403.1" y="130" font-size="12" fill="#0F172A"><tspan font-weight="600">3.83</tspan><tspan fill="#475569"> (+0.83)</tspan></text>
+<text x="130" y="170" text-anchor="end" font-size="12" fill="#0F172A">Stewardship</text>
+<path d="M140,158 h249.8 a4,4 0 0 1 4,4 v8 a4,4 0 0 1 -4,4 h-249.8 z" fill="#0F766E"></path>
+<text x="400.8" y="170" font-size="12" fill="#0F172A"><tspan font-weight="600">3.80</tspan><tspan fill="#475569"> (+0.80)</tspan></text>
+<text x="130" y="210" text-anchor="end" font-size="12" fill="#0F172A">EI &amp; Communication</text>
+<path d="M140,198 h230.9 a4,4 0 0 1 4,4 v8 a4,4 0 0 1 -4,4 h-230.9 z" fill="#0F766E"></path>
+<text x="381.9" y="210" font-size="12" fill="#0F172A"><tspan font-weight="600">3.52</tspan><tspan fill="#475569"> (+0.52)</tspan></text>
+<text x="130" y="250" text-anchor="end" font-size="12" fill="#0F172A">Leadership</text>
+<path d="M140,238 h233.1 a4,4 0 0 1 4,4 v8 a4,4 0 0 1 -4,4 h-233.1 z" fill="#0F766E"></path>
+<text x="384.1" y="250" font-size="12" fill="#0F172A"><tspan font-weight="600">3.55</tspan><tspan fill="#475569"> (+0.55)</tspan></text>
+<text x="130" y="290" text-anchor="end" font-size="12" fill="#0F172A">Business Acumen</text>
+<path d="M140,278 h234.3 a4,4 0 0 1 4,4 v8 a4,4 0 0 1 -4,4 h-234.3 z" fill="#0F766E"></path>
+<text x="385.3" y="290" font-size="12" fill="#0F172A"><tspan font-weight="600">3.57</tspan><tspan fill="#475569"> (+0.57)</tspan></text>
+<line x1="340.4" y1="20" x2="340.4" y2="306" stroke="#334155" stroke-width="1.5" stroke-dasharray="5 4"></line><text x="340.4" y="15" text-anchor="middle" font-size="11" fill="#475569">Benchmark 3.0</text>
+</svg><div style="display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 12px; color: #334155"><span style="display: inline-flex; align-items: center; gap: 6px"><span style="width: 10px; height: 10px; border-radius: 2px; background: #0F766E"></span>At or above benchmark</span><span style="display: inline-flex; align-items: center; gap: 6px"><span style="width: 10px; height: 10px; border-radius: 2px; background: #B45309"></span>Below benchmark</span><span style="display: inline-flex; align-items: center; gap: 6px"><span style="width: 10px; height: 10px; border-radius: 2px; background: #334155"></span>Benchmark 3.0, dashed</span></div></section></div>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(380px, 100%), 1fr)); gap: 24px; align-items: start"><section style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 12px; padding: 20px; box-sizing: border-box; min-width: 0; display: flex; flex-direction: column; gap: 12px"><div style="display: flex; flex-direction: column; gap: 4px"><h2 style="margin: 0; font-size: 15px; font-weight: 600; line-height: 1.3">Rating distribution</h2><p style="margin: 0; font-size: 13px; line-height: 1.4; color: #475569">Number of ratings 1–5 per competency.</p></div><svg viewBox="0 0 720 292" role="img" aria-label="Rating distribution per competency. Agility: 1 rated 1, 3 rated 2, 20 rated 3, 25 rated 4, 11 rated 5. Customer Focus: 1 rated 1, 2 rated 2, 16 rated 3, 27 rated 4, 14 rated 5. Excellence: 0 rated 1, 4 rated 2, 17 rated 3, 24 rated 4, 15 rated 5. Stewardship: 1 rated 1, 6 rated 2, 12 rated 3, 26 rated 4, 15 rated 5. EI &amp; Communication: 1 rated 1, 7 rated 2, 21 rated 3, 22 rated 4, 9 rated 5. Leadership: 1 rated 1, 7 rated 2, 21 rated 3, 20 rated 4, 11 rated 5. Business Acumen: 1 rated 1, 8 rated 2, 19 rated 3, 20 rated 4, 12 rated 5." style="width: 100%; height: auto; font-family: Inter, system-ui, -apple-system, 'Segoe UI', sans-serif">
+<text x="130" y="23" text-anchor="end" font-size="12" fill="#0F172A">Agility</text>
+<rect x="141.0" y="6" width="7.5" height="26" rx="2" fill="#B42318"></rect>
+<rect x="150.5" y="6" width="26.6" height="26" rx="2" fill="#F6A57F"></rect>
+<text x="163.8" y="23" text-anchor="middle" font-size="11" font-weight="600" fill="#0F172A">3</text>
+<rect x="179.1" y="6" width="188.7" height="26" rx="2" fill="#CBD5E1"></rect>
+<text x="273.5" y="23" text-anchor="middle" font-size="11" font-weight="600" fill="#0F172A">20</text>
+<rect x="369.8" y="6" width="236.3" height="26" rx="2" fill="#6CC5A0"></rect>
+<text x="488.0" y="23" text-anchor="middle" font-size="11" font-weight="600" fill="#0F172A">25</text>
+<rect x="608.1" y="6" width="102.9" height="26" rx="2" fill="#0F766E"></rect>
+<text x="659.6" y="23" text-anchor="middle" font-size="11" font-weight="600" fill="#FFFFFF">11</text>
+<text x="130" y="61" text-anchor="end" font-size="12" fill="#0F172A">Customer Focus</text>
+<rect x="141.0" y="44" width="7.5" height="26" rx="2" fill="#B42318"></rect>
+<rect x="150.5" y="44" width="17.1" height="26" rx="2" fill="#F6A57F"></rect>
+<rect x="169.6" y="44" width="150.5" height="26" rx="2" fill="#CBD5E1"></rect>
+<text x="244.9" y="61" text-anchor="middle" font-size="11" font-weight="600" fill="#0F172A">16</text>
+<rect x="322.1" y="44" width="255.4" height="26" rx="2" fill="#6CC5A0"></rect>
+<text x="449.8" y="61" text-anchor="middle" font-size="11" font-weight="600" fill="#0F172A">27</text>
+<rect x="579.5" y="44" width="131.5" height="26" rx="2" fill="#0F766E"></rect>
+<text x="645.3" y="61" text-anchor="middle" font-size="11" font-weight="600" fill="#FFFFFF">14</text>
+<text x="130" y="99" text-anchor="end" font-size="12" fill="#0F172A">Excellence</text>
+<rect x="141.0" y="82" width="36.1" height="26" rx="2" fill="#F6A57F"></rect>
+<text x="159.1" y="99" text-anchor="middle" font-size="11" font-weight="600" fill="#0F172A">4</text>
+<rect x="179.1" y="82" width="160.1" height="26" rx="2" fill="#CBD5E1"></rect>
+<text x="259.2" y="99" text-anchor="middle" font-size="11" font-weight="600" fill="#0F172A">17</text>
+<rect x="341.2" y="82" width="226.8" height="26" rx="2" fill="#6CC5A0"></rect>
+<text x="454.6" y="99" text-anchor="middle" font-size="11" font-weight="600" fill="#0F172A">24</text>
+<rect x="570.0" y="82" width="141.0" height="26" rx="2" fill="#0F766E"></rect>
+<text x="640.5" y="99" text-anchor="middle" font-size="11" font-weight="600" fill="#FFFFFF">15</text>
+<text x="130" y="137" text-anchor="end" font-size="12" fill="#0F172A">Stewardship</text>
+<rect x="141.0" y="120" width="7.5" height="26" rx="2" fill="#B42318"></rect>
+<rect x="150.5" y="120" width="55.2" height="26" rx="2" fill="#F6A57F"></rect>
+<text x="178.1" y="137" text-anchor="middle" font-size="11" font-weight="600" fill="#0F172A">6</text>
+<rect x="207.7" y="120" width="112.4" height="26" rx="2" fill="#CBD5E1"></rect>
+<text x="263.9" y="137" text-anchor="middle" font-size="11" font-weight="600" fill="#0F172A">12</text>
+<rect x="322.1" y="120" width="245.9" height="26" rx="2" fill="#6CC5A0"></rect>
+<text x="445.1" y="137" text-anchor="middle" font-size="11" font-weight="600" fill="#0F172A">26</text>
+<rect x="570.0" y="120" width="141.0" height="26" rx="2" fill="#0F766E"></rect>
+<text x="640.5" y="137" text-anchor="middle" font-size="11" font-weight="600" fill="#FFFFFF">15</text>
+<text x="130" y="175" text-anchor="end" font-size="12" fill="#0F172A">EI &amp; Communication</text>
+<rect x="141.0" y="158" width="7.5" height="26" rx="2" fill="#B42318"></rect>
+<rect x="150.5" y="158" width="64.7" height="26" rx="2" fill="#F6A57F"></rect>
+<text x="182.9" y="175" text-anchor="middle" font-size="11" font-weight="600" fill="#0F172A">7</text>
+<rect x="217.3" y="158" width="198.2" height="26" rx="2" fill="#CBD5E1"></rect>
+<text x="316.4" y="175" text-anchor="middle" font-size="11" font-weight="600" fill="#0F172A">21</text>
+<rect x="417.5" y="158" width="207.7" height="26" rx="2" fill="#6CC5A0"></rect>
+<text x="521.3" y="175" text-anchor="middle" font-size="11" font-weight="600" fill="#0F172A">22</text>
+<rect x="627.2" y="158" width="83.8" height="26" rx="2" fill="#0F766E"></rect>
+<text x="669.1" y="175" text-anchor="middle" font-size="11" font-weight="600" fill="#FFFFFF">9</text>
+<text x="130" y="213" text-anchor="end" font-size="12" fill="#0F172A">Leadership</text>
+<rect x="141.0" y="196" width="7.5" height="26" rx="2" fill="#B42318"></rect>
+<rect x="150.5" y="196" width="64.7" height="26" rx="2" fill="#F6A57F"></rect>
+<text x="182.9" y="213" text-anchor="middle" font-size="11" font-weight="600" fill="#0F172A">7</text>
+<rect x="217.3" y="196" width="198.2" height="26" rx="2" fill="#CBD5E1"></rect>
+<text x="316.4" y="213" text-anchor="middle" font-size="11" font-weight="600" fill="#0F172A">21</text>
+<rect x="417.5" y="196" width="188.7" height="26" rx="2" fill="#6CC5A0"></rect>
+<text x="511.8" y="213" text-anchor="middle" font-size="11" font-weight="600" fill="#0F172A">20</text>
+<rect x="608.1" y="196" width="102.9" height="26" rx="2" fill="#0F766E"></rect>
+<text x="659.6" y="213" text-anchor="middle" font-size="11" font-weight="600" fill="#FFFFFF">11</text>
+<text x="130" y="251" text-anchor="end" font-size="12" fill="#0F172A">Business Acumen</text>
+<rect x="141.0" y="234" width="7.5" height="26" rx="2" fill="#B42318"></rect>
+<rect x="150.5" y="234" width="74.3" height="26" rx="2" fill="#F6A57F"></rect>
+<text x="187.7" y="251" text-anchor="middle" font-size="11" font-weight="600" fill="#0F172A">8</text>
+<rect x="226.8" y="234" width="179.1" height="26" rx="2" fill="#CBD5E1"></rect>
+<text x="316.4" y="251" text-anchor="middle" font-size="11" font-weight="600" fill="#0F172A">19</text>
+<rect x="407.9" y="234" width="188.7" height="26" rx="2" fill="#6CC5A0"></rect>
+<text x="502.3" y="251" text-anchor="middle" font-size="11" font-weight="600" fill="#0F172A">20</text>
+<rect x="598.6" y="234" width="112.4" height="26" rx="2" fill="#0F766E"></rect>
+<text x="654.8" y="251" text-anchor="middle" font-size="11" font-weight="600" fill="#FFFFFF">12</text>
+<text x="140.0" y="288" text-anchor="start" font-size="11" fill="#475569">0%</text>
+<text x="283.0" y="288" text-anchor="middle" font-size="11" fill="#475569">25%</text>
+<text x="426.0" y="288" text-anchor="middle" font-size="11" fill="#475569">50%</text>
+<text x="569.0" y="288" text-anchor="middle" font-size="11" fill="#475569">75%</text>
+<text x="712.0" y="288" text-anchor="end" font-size="11" fill="#475569">100%</text>
+</svg><div style="display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 12px; color: #334155"><span style="display: inline-flex; align-items: center; gap: 6px"><span style="width: 10px; height: 10px; border-radius: 2px; background: #B42318"></span>1 Sangat di bawah ekspektasi</span><span style="display: inline-flex; align-items: center; gap: 6px"><span style="width: 10px; height: 10px; border-radius: 2px; background: #F6A57F"></span>2 Di bawah ekspektasi</span><span style="display: inline-flex; align-items: center; gap: 6px"><span style="width: 10px; height: 10px; border-radius: 2px; background: #CBD5E1"></span>3 Memenuhi ekspektasi</span><span style="display: inline-flex; align-items: center; gap: 6px"><span style="width: 10px; height: 10px; border-radius: 2px; background: #6CC5A0"></span>4 Melebihi ekspektasi</span><span style="display: inline-flex; align-items: center; gap: 6px"><span style="width: 10px; height: 10px; border-radius: 2px; background: #0F766E"></span>5 Sangat melebihi ekspektasi</span></div></section>
+<section style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 12px; padding: 20px; box-sizing: border-box; min-width: 0; display: flex; flex-direction: column; gap: 12px"><div style="display: flex; flex-direction: column; gap: 4px"><h2 style="margin: 0; font-size: 15px; font-weight: 600; line-height: 1.3">Assessment completion</h2><p style="margin: 0; font-size: 13px; line-height: 1.4; color: #475569">80 assignments.</p></div><div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 16px 28px"><svg viewBox="0 0 180 180" role="img" aria-label="60 completed, 10 in progress, 10 not started of 80 assignments" style="width: 180px; height: 180px; flex: none; font-family: Inter, system-ui, -apple-system, 'Segoe UI', sans-serif">
+<circle cx="90" cy="90" r="70" fill="none" stroke="#0F766E" stroke-width="26" stroke-dasharray="326.9 113.0" stroke-dashoffset="0.0" transform="rotate(-90 90 90)"></circle>
+<circle cx="90" cy="90" r="70" fill="none" stroke="#D97706" stroke-width="26" stroke-dasharray="52.0 387.8" stroke-dashoffset="-329.9" transform="rotate(-90 90 90)"></circle>
+<circle cx="90" cy="90" r="70" fill="none" stroke="#CBD5E1" stroke-width="26" stroke-dasharray="52.0 387.8" stroke-dashoffset="-384.8" transform="rotate(-90 90 90)"></circle>
+<text x="90" y="92" text-anchor="middle" font-size="30" font-weight="600" fill="#0F172A">75%</text><text x="90" y="110" text-anchor="middle" font-size="12" fill="#475569">completed</text></svg><div style="display: flex; flex-direction: column; gap: 10px; min-width: 170px">
+<div style="display: flex; justify-content: space-between; gap: 20px"><span style="display: inline-flex; align-items: center; gap: 8px; color: #334155"><span style="width: 10px; height: 10px; border-radius: 2px; background: #0F766E"></span>Completed</span><span style="font-weight: 600; font-variant-numeric: tabular-nums">60 · 75%</span></div>
+<div style="display: flex; justify-content: space-between; gap: 20px"><span style="display: inline-flex; align-items: center; gap: 8px; color: #334155"><span style="width: 10px; height: 10px; border-radius: 2px; background: #D97706"></span>In Progress</span><span style="font-weight: 600; font-variant-numeric: tabular-nums">10 · 12%</span></div>
+<div style="display: flex; justify-content: space-between; gap: 20px"><span style="display: inline-flex; align-items: center; gap: 8px; color: #334155"><span style="width: 10px; height: 10px; border-radius: 2px; background: #CBD5E1"></span>Not Started</span><span style="font-weight: 600; font-variant-numeric: tabular-nums">10 · 12%</span></div>
+</div></div></section></div>
+<section style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 12px; padding: 20px; box-sizing: border-box; min-width: 0; display: flex; flex-direction: column; gap: 12px"><div style="display: flex; flex-direction: column; gap: 4px"><h2 style="margin: 0; font-size: 15px; font-weight: 600; line-height: 1.3">Leadership competency heatmap</h2><p style="margin: 0; font-size: 13px; line-height: 1.4; color: #475569">Average score per leader. Select a leader to open their results.</p></div><div style="overflow-x: auto"><table class="hm" style="width: 100%; min-width: 900px; font-size: 13px"><thead><tr>
+<th scope="col" style="width: 22%; padding: 8px 4px; text-align: left; font-size: 12px; font-weight: 600; color: #475569; vertical-align: bottom; line-height: 1.25">Leader</th>
+<th scope="col" style="width: 8%; padding: 8px 4px; text-align: center; font-size: 12px; font-weight: 600; color: #475569; vertical-align: bottom; line-height: 1.25">Submitted</th>
+<th scope="col" style="width: 8.6%; padding: 8px 4px; text-align: center; font-size: 12px; font-weight: 600; color: #475569; vertical-align: bottom; line-height: 1.25">Agility</th>
+<th scope="col" style="width: 8.6%; padding: 8px 4px; text-align: center; font-size: 12px; font-weight: 600; color: #475569; vertical-align: bottom; line-height: 1.25">Customer Focus</th>
+<th scope="col" style="width: 8.6%; padding: 8px 4px; text-align: center; font-size: 12px; font-weight: 600; color: #475569; vertical-align: bottom; line-height: 1.25">Excellence</th>
+<th scope="col" style="width: 8.6%; padding: 8px 4px; text-align: center; font-size: 12px; font-weight: 600; color: #475569; vertical-align: bottom; line-height: 1.25">Stewardship</th>
+<th scope="col" style="width: 8.6%; padding: 8px 4px; text-align: center; font-size: 12px; font-weight: 600; color: #475569; vertical-align: bottom; line-height: 1.25">EI &amp; Communication</th>
+<th scope="col" style="width: 8.6%; padding: 8px 4px; text-align: center; font-size: 12px; font-weight: 600; color: #475569; vertical-align: bottom; line-height: 1.25">Leadership</th>
+<th scope="col" style="width: 8.6%; padding: 8px 4px; text-align: center; font-size: 12px; font-weight: 600; color: #475569; vertical-align: bottom; line-height: 1.25">Business Acumen</th>
+<th scope="col" style="width: 9.8%; padding: 8px 4px; text-align: center; font-size: 12px; font-weight: 600; color: #475569; vertical-align: bottom; line-height: 1.25">Overall</th>
+</tr></thead><tbody>
+<tr><th scope="row" style="padding: 8px 4px; text-align: left; font-weight: 400"><a href="Results.dc.html" style="display: flex; flex-direction: column; text-decoration: none"><span style="font-weight: 500; color: #0F172A">Bagus Prasetyo</span><span style="font-size: 12px; color: #475569">Engineering</span></a></th><td style="padding: 8px 4px; text-align: center; color: #334155; font-variant-numeric: tabular-nums">8/11</td>
+<td style="padding: 4px 2px"><div style="height: 38px; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-weight: 600; font-variant-numeric: tabular-nums; background: #8FD6B8; color: #0F172A">4.4</div></td>
+<td style="padding: 4px 2px"><div style="height: 38px; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-weight: 600; font-variant-numeric: tabular-nums; background: #F1F5F9; color: #0F172A">3.2</div></td>
+<td style="padding: 4px 2px"><div style="height: 38px; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-weight: 600; font-variant-numeric: tabular-nums; background: #8FD6B8; color: #0F172A">4.2</div></td>
+<td style="padding: 4px 2px"><div style="height: 38px; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-weight: 600; font-variant-numeric: tabular-nums; background: #F1F5F9; color: #0F172A">3.1</div></td>
+<td style="padding: 4px 2px"><div style="height: 38px; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-weight: 600; font-variant-numeric: tabular-nums; background: #FBE3D8; color: #0F172A">2.6</div></td>
+<td style="padding: 4px 2px"><div style="height: 38px; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-weight: 600; font-variant-numeric: tabular-nums; background: #F1F5F9; color: #0F172A">3.4</div></td>
+<td style="padding: 4px 2px"><div style="height: 38px; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-weight: 600; font-variant-numeric: tabular-nums; background: #8FD6B8; color: #0F172A">4.1</div></td>
+<td style="padding: 4px 2px 4px 8px"><div style="height: 38px; border-radius: 6px; border: 1px solid #CBD5E1; box-sizing: border-box; display: flex; align-items: center; justify-content: center; font-weight: 600; font-variant-numeric: tabular-nums">3.59</div></td></tr>
+<tr><th scope="row" style="padding: 8px 4px; text-align: left; font-weight: 400"><a href="Results.dc.html" style="display: flex; flex-direction: column; text-decoration: none"><span style="font-weight: 500; color: #0F172A">Dimas Anggoro</span><span style="font-size: 12px; color: #475569">Product</span></a></th><td style="padding: 8px 4px; text-align: center; color: #334155; font-variant-numeric: tabular-nums">8/10</td>
+<td style="padding: 4px 2px"><div style="height: 38px; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-weight: 600; font-variant-numeric: tabular-nums; background: #CDEEE0; color: #0F172A">3.9</div></td>
+<td style="padding: 4px 2px"><div style="height: 38px; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-weight: 600; font-variant-numeric: tabular-nums; background: #0F766E; color: #FFFFFF">4.8</div></td>
+<td style="padding: 4px 2px"><div style="height: 38px; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-weight: 600; font-variant-numeric: tabular-nums; background: #CDEEE0; color: #0F172A">3.9</div></td>
+<td style="padding: 4px 2px"><div style="height: 38px; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-weight: 600; font-variant-numeric: tabular-nums; background: #F1F5F9; color: #0F172A">3.4</div></td>
+<td style="padding: 4px 2px"><div style="height: 38px; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-weight: 600; font-variant-numeric: tabular-nums; background: #CDEEE0; color: #0F172A">3.8</div></td>
+<td style="padding: 4px 2px"><div style="height: 38px; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-weight: 600; font-variant-numeric: tabular-nums; background: #CDEEE0; color: #0F172A">3.9</div></td>
+<td style="padding: 4px 2px"><div style="height: 38px; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-weight: 600; font-variant-numeric: tabular-nums; background: #8FD6B8; color: #0F172A">4.0</div></td>
+<td style="padding: 4px 2px 4px 8px"><div style="height: 38px; border-radius: 6px; border: 1px solid #CBD5E1; box-sizing: border-box; display: flex; align-items: center; justify-content: center; font-weight: 600; font-variant-numeric: tabular-nums">3.93</div></td></tr>
+<tr><th scope="row" style="padding: 8px 4px; text-align: left; font-weight: 400"><a href="Results.dc.html" style="display: flex; flex-direction: column; text-decoration: none"><span style="font-weight: 500; color: #0F172A">Hendra Gunawan</span><span style="font-size: 12px; color: #475569">Operations</span></a></th><td style="padding: 8px 4px; text-align: center; color: #334155; font-variant-numeric: tabular-nums">3/10</td>
+<td style="padding: 4px 2px"><div style="height: 38px; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-weight: 600; font-variant-numeric: tabular-nums; background: #FBE3D8; color: #0F172A">2.7</div></td>
+<td style="padding: 4px 2px"><div style="height: 38px; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-weight: 600; font-variant-numeric: tabular-nums; background: #F1F5F9; color: #0F172A">3.3</div></td>
+<td style="padding: 4px 2px"><div style="height: 38px; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-weight: 600; font-variant-numeric: tabular-nums; background: #F1F5F9; color: #0F172A">3.3</div></td>
+<td style="padding: 4px 2px"><div style="height: 38px; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-weight: 600; font-variant-numeric: tabular-nums; background: #F1F5F9; color: #0F172A">3.3</div></td>
+<td style="padding: 4px 2px"><div style="height: 38px; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-weight: 600; font-variant-numeric: tabular-nums; background: #F4B8A4; color: #0F172A">2.3</div></td>
+<td style="padding: 4px 2px"><div style="height: 38px; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-weight: 600; font-variant-numeric: tabular-nums; background: #F4B8A4; color: #0F172A">2.3</div></td>
+<td style="padding: 4px 2px"><div style="height: 38px; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-weight: 600; font-variant-numeric: tabular-nums; background: #F1F5F9; color: #0F172A">3.0</div></td>
+<td style="padding: 4px 2px 4px 8px"><div style="height: 38px; border-radius: 6px; border: 1px solid #CBD5E1; box-sizing: border-box; display: flex; align-items: center; justify-content: center; font-weight: 600; font-variant-numeric: tabular-nums">2.90</div></td></tr>
+<tr><th scope="row" style="padding: 8px 4px; text-align: left; font-weight: 400"><a href="Results.dc.html" style="display: flex; flex-direction: column; text-decoration: none"><span style="font-weight: 500; color: #0F172A">Larasati Wibowo</span><span style="font-size: 12px; color: #475569">Product</span></a></th><td style="padding: 8px 4px; text-align: center; color: #334155; font-variant-numeric: tabular-nums">8/10</td>
+<td style="padding: 4px 2px"><div style="height: 38px; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-weight: 600; font-variant-numeric: tabular-nums; background: #CDEEE0; color: #0F172A">3.9</div></td>
+<td style="padding: 4px 2px"><div style="height: 38px; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-weight: 600; font-variant-numeric: tabular-nums; background: #8FD6B8; color: #0F172A">4.0</div></td>
+<td style="padding: 4px 2px"><div style="height: 38px; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-weight: 600; font-variant-numeric: tabular-nums; background: #F1F5F9; color: #0F172A">3.2</div></td>
+<td style="padding: 4px 2px"><div style="height: 38px; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-weight: 600; font-variant-numeric: tabular-nums; background: #CDEEE0; color: #0F172A">3.9</div></td>
+<td style="padding: 4px 2px"><div style="height: 38px; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-weight: 600; font-variant-numeric: tabular-nums; background: #CDEEE0; color: #0F172A">3.8</div></td>
+<td style="padding: 4px 2px"><div style="height: 38px; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-weight: 600; font-variant-numeric: tabular-nums; background: #F1F5F9; color: #0F172A">3.0</div></td>
+<td style="padding: 4px 2px"><div style="height: 38px; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-weight: 600; font-variant-numeric: tabular-nums; background: #FBE3D8; color: #0F172A">2.6</div></td>
+<td style="padding: 4px 2px 4px 8px"><div style="height: 38px; border-radius: 6px; border: 1px solid #CBD5E1; box-sizing: border-box; display: flex; align-items: center; justify-content: center; font-weight: 600; font-variant-numeric: tabular-nums">3.48</div></td></tr>
+<tr><th scope="row" style="padding: 8px 4px; text-align: left; font-weight: 400"><a href="Results.dc.html" style="display: flex; flex-direction: column; text-decoration: none"><span style="font-weight: 500; color: #0F172A">Maya Pangaribuan</span><span style="font-size: 12px; color: #475569">Human Resources</span></a></th><td style="padding: 8px 4px; text-align: center; color: #334155; font-variant-numeric: tabular-nums">7/8</td>
+<td style="padding: 4px 2px"><div style="height: 38px; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-weight: 600; font-variant-numeric: tabular-nums; background: #8FD6B8; color: #0F172A">4.1</div></td>
+<td style="padding: 4px 2px"><div style="height: 38px; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-weight: 600; font-variant-numeric: tabular-nums; background: #8FD6B8; color: #0F172A">4.4</div></td>
+<td style="padding: 4px 2px"><div style="height: 38px; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-weight: 600; font-variant-numeric: tabular-nums; background: #CDEEE0; color: #0F172A">3.9</div></td>
+<td style="padding: 4px 2px"><div style="height: 38px; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-weight: 600; font-variant-numeric: tabular-nums; background: #8FD6B8; color: #0F172A">4.4</div></td>
+<td style="padding: 4px 2px"><div style="height: 38px; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-weight: 600; font-variant-numeric: tabular-nums; background: #0F766E; color: #FFFFFF">4.6</div></td>
+<td style="padding: 4px 2px"><div style="height: 38px; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-weight: 600; font-variant-numeric: tabular-nums; background: #0F766E; color: #FFFFFF">4.6</div></td>
+<td style="padding: 4px 2px"><div style="height: 38px; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-weight: 600; font-variant-numeric: tabular-nums; background: #CDEEE0; color: #0F172A">3.6</div></td>
+<td style="padding: 4px 2px 4px 8px"><div style="height: 38px; border-radius: 6px; border: 1px solid #CBD5E1; box-sizing: border-box; display: flex; align-items: center; justify-content: center; font-weight: 600; font-variant-numeric: tabular-nums">4.22</div></td></tr>
+<tr><th scope="row" style="padding: 8px 4px; text-align: left; font-weight: 400"><a href="Results.dc.html" style="display: flex; flex-direction: column; text-decoration: none"><span style="font-weight: 500; color: #0F172A">Ratna Kusumawati</span><span style="font-size: 12px; color: #475569">Engineering</span></a></th><td style="padding: 8px 4px; text-align: center; color: #334155; font-variant-numeric: tabular-nums">10/11</td>
+<td style="padding: 4px 2px"><div style="height: 38px; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-weight: 600; font-variant-numeric: tabular-nums; background: #CDEEE0; color: #0F172A">3.7</div></td>
+<td style="padding: 4px 2px"><div style="height: 38px; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-weight: 600; font-variant-numeric: tabular-nums; background: #8FD6B8; color: #0F172A">4.1</div></td>
+<td style="padding: 4px 2px"><div style="height: 38px; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-weight: 600; font-variant-numeric: tabular-nums; background: #CDEEE0; color: #0F172A">3.9</div></td>
+<td style="padding: 4px 2px"><div style="height: 38px; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-weight: 600; font-variant-numeric: tabular-nums; background: #CDEEE0; color: #0F172A">3.8</div></td>
+<td style="padding: 4px 2px"><div style="height: 38px; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-weight: 600; font-variant-numeric: tabular-nums; background: #8FD6B8; color: #0F172A">4.2</div></td>
+<td style="padding: 4px 2px"><div style="height: 38px; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-weight: 600; font-variant-numeric: tabular-nums; background: #CDEEE0; color: #0F172A">3.7</div></td>
+<td style="padding: 4px 2px"><div style="height: 38px; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-weight: 600; font-variant-numeric: tabular-nums; background: #FBE3D8; color: #0F172A">2.8</div></td>
+<td style="padding: 4px 2px 4px 8px"><div style="height: 38px; border-radius: 6px; border: 1px solid #CBD5E1; box-sizing: border-box; display: flex; align-items: center; justify-content: center; font-weight: 600; font-variant-numeric: tabular-nums">3.74</div></td></tr>
+<tr><th scope="row" style="padding: 8px 4px; text-align: left; font-weight: 400"><a href="Results.dc.html" style="display: flex; flex-direction: column; text-decoration: none"><span style="font-weight: 500; color: #0F172A">Sekar Ayuningtyas</span><span style="font-size: 12px; color: #475569">Operations</span></a></th><td style="padding: 8px 4px; text-align: center; color: #334155; font-variant-numeric: tabular-nums">7/10</td>
+<td style="padding: 4px 2px"><div style="height: 38px; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-weight: 600; font-variant-numeric: tabular-nums; background: #F1F5F9; color: #0F172A">3.1</div></td>
+<td style="padding: 4px 2px"><div style="height: 38px; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-weight: 600; font-variant-numeric: tabular-nums; background: #CDEEE0; color: #0F172A">3.7</div></td>
+<td style="padding: 4px 2px"><div style="height: 38px; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-weight: 600; font-variant-numeric: tabular-nums; background: #CDEEE0; color: #0F172A">3.7</div></td>
+<td style="padding: 4px 2px"><div style="height: 38px; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-weight: 600; font-variant-numeric: tabular-nums; background: #8FD6B8; color: #0F172A">4.4</div></td>
+<td style="padding: 4px 2px"><div style="height: 38px; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-weight: 600; font-variant-numeric: tabular-nums; background: #F1F5F9; color: #0F172A">3.0</div></td>
+<td style="padding: 4px 2px"><div style="height: 38px; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-weight: 600; font-variant-numeric: tabular-nums; background: #F1F5F9; color: #0F172A">3.3</div></td>
+<td style="padding: 4px 2px"><div style="height: 38px; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-weight: 600; font-variant-numeric: tabular-nums; background: #CDEEE0; color: #0F172A">3.6</div></td>
+<td style="padding: 4px 2px 4px 8px"><div style="height: 38px; border-radius: 6px; border: 1px solid #CBD5E1; box-sizing: border-box; display: flex; align-items: center; justify-content: center; font-weight: 600; font-variant-numeric: tabular-nums">3.55</div></td></tr>
+<tr><th scope="row" style="padding: 8px 4px; text-align: left; font-weight: 400"><a href="Results.dc.html" style="display: flex; flex-direction: column; text-decoration: none"><span style="font-weight: 500; color: #0F172A">Yohanes Tanuwijaya</span><span style="font-size: 12px; color: #475569">Finance</span></a></th><td style="padding: 8px 4px; text-align: center; color: #334155; font-variant-numeric: tabular-nums">9/10</td>
+<td style="padding: 4px 2px"><div style="height: 38px; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-weight: 600; font-variant-numeric: tabular-nums; background: #F1F5F9; color: #0F172A">3.2</div></td>
+<td style="padding: 4px 2px"><div style="height: 38px; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-weight: 600; font-variant-numeric: tabular-nums; background: #F1F5F9; color: #0F172A">3.0</div></td>
+<td style="padding: 4px 2px"><div style="height: 38px; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-weight: 600; font-variant-numeric: tabular-nums; background: #8FD6B8; color: #0F172A">4.1</div></td>
+<td style="padding: 4px 2px"><div style="height: 38px; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-weight: 600; font-variant-numeric: tabular-nums; background: #CDEEE0; color: #0F172A">3.9</div></td>
+<td style="padding: 4px 2px"><div style="height: 38px; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-weight: 600; font-variant-numeric: tabular-nums; background: #F1F5F9; color: #0F172A">3.1</div></td>
+<td style="padding: 4px 2px"><div style="height: 38px; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-weight: 600; font-variant-numeric: tabular-nums; background: #CDEEE0; color: #0F172A">3.6</div></td>
+<td style="padding: 4px 2px"><div style="height: 38px; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-weight: 600; font-variant-numeric: tabular-nums; background: #0F766E; color: #FFFFFF">4.6</div></td>
+<td style="padding: 4px 2px 4px 8px"><div style="height: 38px; border-radius: 6px; border: 1px solid #CBD5E1; box-sizing: border-box; display: flex; align-items: center; justify-content: center; font-weight: 600; font-variant-numeric: tabular-nums">3.63</div></td></tr>
+</tbody></table></div>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; font-size: 12px"><span style="color: #475569">Average score</span><span style="display: inline-flex; align-items: center; height: 24px; padding: 0 8px; border-radius: 4px; font-weight: 500; background: #F4B8A4; color: #0F172A">&lt; 2.5</span><span style="display: inline-flex; align-items: center; height: 24px; padding: 0 8px; border-radius: 4px; font-weight: 500; background: #FBE3D8; color: #0F172A">2.5–2.9</span><span style="display: inline-flex; align-items: center; height: 24px; padding: 0 8px; border-radius: 4px; font-weight: 500; background: #F1F5F9; color: #0F172A">3.0–3.4</span><span style="display: inline-flex; align-items: center; height: 24px; padding: 0 8px; border-radius: 4px; font-weight: 500; background: #CDEEE0; color: #0F172A">3.5–3.9</span><span style="display: inline-flex; align-items: center; height: 24px; padding: 0 8px; border-radius: 4px; font-weight: 500; background: #8FD6B8; color: #0F172A">4.0–4.4</span><span style="display: inline-flex; align-items: center; height: 24px; padding: 0 8px; border-radius: 4px; font-weight: 500; background: #0F766E; color: #FFFFFF">≥ 4.5</span></div></section>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(380px, 100%), 1fr)); gap: 24px; align-items: start"><section style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 12px; padding: 20px; box-sizing: border-box; min-width: 0; display: flex; flex-direction: column; gap: 12px"><h2 style="margin: 0; font-size: 15px; font-weight: 600">Completion by evaluator department</h2>
+<div style="display: flex; flex-direction: column; gap: 6px"><div style="display: flex; justify-content: space-between; gap: 12px"><span style="font-weight: 500">Engineering</span><span style="color: #475569; font-variant-numeric: tabular-nums"><span style="font-weight: 600; color: #0F172A">80%</span> · 16/20</span></div><div style="display: flex; gap: 2px; height: 10px; border-radius: 999px; overflow: hidden"><div style="flex: 16 1 0; background: #0F766E"></div><div style="flex: 2 1 0; background: #D97706"></div><div style="flex: 2 1 0; background: #CBD5E1"></div></div></div>
+<div style="display: flex; flex-direction: column; gap: 6px"><div style="display: flex; justify-content: space-between; gap: 12px"><span style="font-weight: 500">Product</span><span style="color: #475569; font-variant-numeric: tabular-nums"><span style="font-weight: 600; color: #0F172A">81%</span> · 13/16</span></div><div style="display: flex; gap: 2px; height: 10px; border-radius: 999px; overflow: hidden"><div style="flex: 13 1 0; background: #0F766E"></div><div style="flex: 3 1 0; background: #D97706"></div></div></div>
+<div style="display: flex; flex-direction: column; gap: 6px"><div style="display: flex; justify-content: space-between; gap: 12px"><span style="font-weight: 500">Operations</span><span style="color: #475569; font-variant-numeric: tabular-nums"><span style="font-weight: 600; color: #0F172A">50%</span> · 10/20</span></div><div style="display: flex; gap: 2px; height: 10px; border-radius: 999px; overflow: hidden"><div style="flex: 10 1 0; background: #0F766E"></div><div style="flex: 5 1 0; background: #D97706"></div><div style="flex: 5 1 0; background: #CBD5E1"></div></div></div>
+<div style="display: flex; flex-direction: column; gap: 6px"><div style="display: flex; justify-content: space-between; gap: 12px"><span style="font-weight: 500">Finance</span><span style="color: #475569; font-variant-numeric: tabular-nums"><span style="font-weight: 600; color: #0F172A">75%</span> · 9/12</span></div><div style="display: flex; gap: 2px; height: 10px; border-radius: 999px; overflow: hidden"><div style="flex: 9 1 0; background: #0F766E"></div><div style="flex: 3 1 0; background: #CBD5E1"></div></div></div>
+<div style="display: flex; flex-direction: column; gap: 6px"><div style="display: flex; justify-content: space-between; gap: 12px"><span style="font-weight: 500">Human Resources</span><span style="color: #475569; font-variant-numeric: tabular-nums"><span style="font-weight: 600; color: #0F172A">100%</span> · 12/12</span></div><div style="display: flex; gap: 2px; height: 10px; border-radius: 999px; overflow: hidden"><div style="flex: 12 1 0; background: #0F766E"></div></div></div>
+</section><section style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 12px; padding: 20px; box-sizing: border-box; min-width: 0; display: flex; flex-direction: column; gap: 12px"><h2 style="margin: 0; font-size: 15px; font-weight: 600">Responses received per leader</h2>
+<div style="display: grid; grid-template-columns: minmax(0, 1fr) 90px 44px; align-items: center; gap: 12px"><span style="font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">Hendra Gunawan</span><div style="display: flex; gap: 2px; height: 10px; border-radius: 999px; overflow: hidden"><div style="flex: 3 1 0; background: #0F766E"></div><div style="flex: 4 1 0; background: #D97706"></div><div style="flex: 3 1 0; background: #CBD5E1"></div></div><span style="text-align: right; color: #334155; font-variant-numeric: tabular-nums">3/10</span></div>
+<div style="display: grid; grid-template-columns: minmax(0, 1fr) 90px 44px; align-items: center; gap: 12px"><span style="font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">Sekar Ayuningtyas</span><div style="display: flex; gap: 2px; height: 10px; border-radius: 999px; overflow: hidden"><div style="flex: 7 1 0; background: #0F766E"></div><div style="flex: 1 1 0; background: #D97706"></div><div style="flex: 2 1 0; background: #CBD5E1"></div></div><span style="text-align: right; color: #334155; font-variant-numeric: tabular-nums">7/10</span></div>
+<div style="display: grid; grid-template-columns: minmax(0, 1fr) 90px 44px; align-items: center; gap: 12px"><span style="font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">Bagus Prasetyo</span><div style="display: flex; gap: 2px; height: 10px; border-radius: 999px; overflow: hidden"><div style="flex: 8 1 0; background: #0F766E"></div><div style="flex: 1 1 0; background: #D97706"></div><div style="flex: 2 1 0; background: #CBD5E1"></div></div><span style="text-align: right; color: #334155; font-variant-numeric: tabular-nums">8/11</span></div>
+<div style="display: grid; grid-template-columns: minmax(0, 1fr) 90px 44px; align-items: center; gap: 12px"><span style="font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">Dimas Anggoro</span><div style="display: flex; gap: 2px; height: 10px; border-radius: 999px; overflow: hidden"><div style="flex: 8 1 0; background: #0F766E"></div><div style="flex: 1 1 0; background: #D97706"></div><div style="flex: 1 1 0; background: #CBD5E1"></div></div><span style="text-align: right; color: #334155; font-variant-numeric: tabular-nums">8/10</span></div>
+<div style="display: grid; grid-template-columns: minmax(0, 1fr) 90px 44px; align-items: center; gap: 12px"><span style="font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">Larasati Wibowo</span><div style="display: flex; gap: 2px; height: 10px; border-radius: 999px; overflow: hidden"><div style="flex: 8 1 0; background: #0F766E"></div><div style="flex: 2 1 0; background: #D97706"></div></div><span style="text-align: right; color: #334155; font-variant-numeric: tabular-nums">8/10</span></div>
+<div style="display: grid; grid-template-columns: minmax(0, 1fr) 90px 44px; align-items: center; gap: 12px"><span style="font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">Maya Pangaribuan</span><div style="display: flex; gap: 2px; height: 10px; border-radius: 999px; overflow: hidden"><div style="flex: 7 1 0; background: #0F766E"></div><div style="flex: 1 1 0; background: #CBD5E1"></div></div><span style="text-align: right; color: #334155; font-variant-numeric: tabular-nums">7/8</span></div>
+<div style="display: grid; grid-template-columns: minmax(0, 1fr) 90px 44px; align-items: center; gap: 12px"><span style="font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">Yohanes Tanuwijaya</span><div style="display: flex; gap: 2px; height: 10px; border-radius: 999px; overflow: hidden"><div style="flex: 9 1 0; background: #0F766E"></div><div style="flex: 1 1 0; background: #CBD5E1"></div></div><span style="text-align: right; color: #334155; font-variant-numeric: tabular-nums">9/10</span></div>
+<div style="display: grid; grid-template-columns: minmax(0, 1fr) 90px 44px; align-items: center; gap: 12px"><span style="font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">Ratna Kusumawati</span><div style="display: flex; gap: 2px; height: 10px; border-radius: 999px; overflow: hidden"><div style="flex: 10 1 0; background: #0F766E"></div><div style="flex: 1 1 0; background: #D97706"></div></div><span style="text-align: right; color: #334155; font-variant-numeric: tabular-nums">10/11</span></div>
+</section></div></main></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview": {"width": 1440, "height": 2240}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>
