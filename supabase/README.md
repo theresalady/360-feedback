@@ -26,6 +26,7 @@ Implementasi ini mengikuti dokumen 01–06 di [docs](../docs). Proyek memiliki s
    | 14 | [20261218001400_assignment_relationships.sql](migrations/20261218001400_assignment_relationships.sql) | Relasi kerja pada assignment dan pengisian relasi lama lewat impor ulang |
    | 15 | [20261218001500_mapping_employee_name_conflicts.sql](migrations/20261218001500_mapping_employee_name_conflicts.sql) | Cegah impor profil dengan nama sama dan email berbeda |
    | 16 | [20261218001600_evaluatees_without_email.sql](migrations/20261218001600_evaluatees_without_email.sql) | Tambahkan orang yang dinilai berdasarkan nama, tanpa email |
+   | 17 | [20261218001700_remove_report_response_threshold.sql](migrations/20261218001700_remove_report_response_threshold.sql) | Tampilkan hasil sejak respons pertama, tanpa nama atau email penilai |
 
 4. Jalankan pemeriksaan berikut. Hasil yang diharapkan adalah versi 1 dengan 10 pertanyaan, tujuh rating dan tiga teks.
 
@@ -46,7 +47,7 @@ Jika konfirmasi impor menampilkan `function public.import_assignments(uuid, json
 
 ## 2. Uji dengan data fiktif
 
-1. Di proyek pengujian yang sudah menjalankan semua migration, jalankan [seed.sql](seed.sql) sekali di SQL Editor. Seed berisi dua departemen, tujuh karyawan fiktif, satu periode, dan tujuh assignments dengan status yang bervariasi. Maya memiliki tiga respons yang sudah dikirim dan hasilnya terlihat. Tono memiliki satu respons yang sudah dikirim dan hasil individunya tersembunyi.
+1. Di proyek pengujian yang sudah menjalankan semua migration, jalankan [seed.sql](seed.sql) sekali di SQL Editor. Seed berisi dua departemen, tujuh karyawan fiktif, satu periode, dan tujuh assignments dengan status yang bervariasi. Hasil Maya berisi tiga respons dan hasil Tono berisi satu respons.
 2. Jalankan [database_smoke.sql](tests/database_smoke.sql) sebagai `postgres` pada proyek pengujian tersebut. Skrip membuat akun Auth sementara di dalam transaksi, mensimulasikan klaim tiap pengguna, dan me-rollback seluruh perubahan tes. Seed tetap tersedia untuk pengujian berikutnya.
 3. Untuk pengujian Auth sungguhan, buat akun HR melalui **Authentication → Users**. Ambil UUID akun Auth lalu daftarkan perannya di SQL Editor.
 
@@ -80,7 +81,7 @@ Respons publik yang pernah dikirim tersimpan di `public.public_feedback_response
 
 - `assignment_overview` memakai `security_invoker`. Karyawan mendapat jumlah jawaban sendiri. HR mendapat nol dan tidak bisa membaca tabel jawaban.
 - Pada R2, setiap pertanyaan dari versi yang dipakai periode wajib dijawab. Versi awal selalu punya 10 pertanyaan. R8 mengikuti baseline Q5 yang mengizinkan versi baru dengan jumlah pertanyaan berbeda. Payload `INCOMPLETE_ANSWERS` menaruh `missing_question_ids` di detail error.
-- R6 mengembalikan array kosong untuk leader di bawah ambang atau yang tidak ditemukan. Caller selain HR Admin mendapat `FORBIDDEN`.
+- Migration 7 menghapus R6. Laporan individu menampilkan skor dan komentar yang sudah dikirim tanpa nama atau email penilai.
 - Pelaporan memakai periode aktif bila tersedia dan periode terbaru bila semuanya ditutup. Operasi yang membutuhkan satu periode tetap mengikuti baseline satu periode.
 - Tidak ada endpoint laporan tambahan. View internal berada di schema `orbit_private` dan akses langsungnya dicabut dari role klien.
 - Untuk banner closed pada 04 §2, `assignment_overview` mengikuti daftar kolom V1 dalam dokumen 03. Saat integrasi, status suatu periode dapat dibaca dari `assessment_periods` dengan `period_id` dari V1. Query Q1 yang khusus mencari periode aktif tetap dipakai di layar yang menampilkan siklus aktif.

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Download, EyeOff, Loader2 } from 'lucide-react'
+import { Download, Loader2 } from 'lucide-react'
 import { NavLink, useParams } from 'react-router-dom'
 import { toast } from 'sonner'
 import { IndividualReport } from '@/components/results/IndividualReport'
@@ -57,9 +57,9 @@ export function ResultsPage() {
         }))
       }
       const employees = [...db.employees].sort((a, b) => a.name.localeCompare(b.name) || a.email.localeCompare(b.email))
-      const visible = employees.flatMap((employee) => {
+      const receivedReports = employees.flatMap((employee) => {
         const report = reports.get(employee.id)
-        return report?.meetsThreshold ? [report] : []
+        return report && report.completion.completed > 0 ? [report] : []
       })
       await exportWorkbook('360-feedback-all-employee-results', [
         { name: 'Summary', rows: employees.map((employee) => {
@@ -67,15 +67,15 @@ export function ResultsPage() {
           return {
             Employee: employee.name, Email: employee.email,
             Assigned: report?.completion.total ?? 0, Submitted: report?.completion.completed ?? 0,
-            'Overall score': report?.meetsThreshold ? report.overall : null,
-            Status: !report ? 'No assignments' : report.meetsThreshold ? 'Available' : 'Hidden for anonymity',
+            'Overall score': report?.overall ?? null,
+            Status: !report ? 'No assignments' : report.completion.completed ? 'Available' : 'No responses',
           }
         }) },
-        { name: 'Competencies', rows: visible.flatMap((report) => report.stats.map((score) => ({
+        { name: 'Competencies', rows: receivedReports.flatMap((report) => report.stats.map((score) => ({
           Employee: report.leader.name, Email: report.leader.email,
           Competency: score.title, 'Average score': score.average, Responses: score.count,
         }))) },
-        { name: 'Comments', rows: visible.flatMap((report) => report.comments.flatMap(({ question, items }) =>
+        { name: 'Comments', rows: receivedReports.flatMap((report) => report.comments.flatMap(({ question, items }) =>
           items.map((comment) => ({
             Employee: report.leader.name, Email: report.leader.email, Question: question.title, Comment: comment,
           })))) },
@@ -101,32 +101,29 @@ export function ResultsPage() {
       ) : (
         <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[280px_minmax(0,1fr)]">
           <Card className="overflow-hidden lg:sticky lg:top-20">
-            <nav aria-label="People" className="flex gap-1 overflow-x-auto p-2 lg:flex-col lg:overflow-visible">
-              {leaders.map((l) => {
-                const visible = l.responses >= Math.max(3, db.settings.minResponseThreshold)
-                return (
-                  <NavLink
-                    key={l.leader.id}
-                    to={`/admin/results/${l.leader.id}`}
-                    aria-current={l.leader.id === selectedId ? 'page' : undefined}
-                    className={cn(
-                      'flex min-h-14 shrink-0 items-center gap-3 rounded-lg px-3 py-2 transition-colors',
-                      l.leader.id === selectedId ? 'bg-teal-50 text-teal-900' : 'text-slate-800 hover:bg-slate-50',
-                    )}
-                  >
-                    <EmployeeAvatar name={l.leader.name} size="sm" />
-                    <span className="min-w-0 flex-1">
-                      <span className="block truncate text-sm font-medium">{l.leader.name}</span>
-                      <span className="block truncate text-xs text-slate-600">
-                        {l.departmentName} · {l.completion.completed}/{l.completion.total}
-                      </span>
+            <nav aria-label="People" className="flex max-h-[40dvh] flex-col gap-1 overflow-y-auto overscroll-contain p-2 lg:max-h-[calc(100dvh-6rem)]">
+              {leaders.map((l) => (
+                <NavLink
+                  key={l.leader.id}
+                  to={`/admin/results/${l.leader.id}`}
+                  aria-current={l.leader.id === selectedId ? 'page' : undefined}
+                  className={cn(
+                    'flex min-h-14 shrink-0 items-center gap-3 rounded-lg px-3 py-2 transition-colors',
+                    l.leader.id === selectedId ? 'bg-teal-50 text-teal-900' : 'text-slate-800 hover:bg-slate-50',
+                  )}
+                >
+                  <EmployeeAvatar name={l.leader.name} size="sm" />
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate text-sm font-medium">{l.leader.name}</span>
+                    <span className="block truncate text-xs text-slate-600">
+                      {l.departmentName} · {l.completion.completed}/{l.completion.total}
                     </span>
-                    {dataSource === 'mock' && (
-                      <span className="tabular text-sm font-semibold text-slate-900">{visible ? formatScore(l.overall) : <EyeOff className="h-4 w-4 text-slate-500" aria-label="Hidden" />}</span>
-                    )}
-                  </NavLink>
-                )
-              })}
+                  </span>
+                  {dataSource === 'mock' && (
+                    <span className="tabular text-sm font-semibold text-slate-900">{formatScore(l.overall)}</span>
+                  )}
+                </NavLink>
+              ))}
             </nav>
           </Card>
           {active?.error ? (

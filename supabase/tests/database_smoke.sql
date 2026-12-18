@@ -121,7 +121,7 @@ do $$
 declare
   overview jsonb;
   visible_report jsonb;
-  hidden_report jsonb;
+  single_response_report jsonb;
   version jsonb;
 begin
   assert (select count(*) = 7 and sum(answered_count) = 0 from public.assignment_overview);
@@ -134,12 +134,12 @@ begin
   assert jsonb_array_length(public.results_overview('36000000-0000-4000-8000-000000001002')->'departments') = 2;
   assert (public.results_overview('36000000-0000-4000-8000-000000001002')->>'responses')::int = 1;
   visible_report := public.results_leader_detail('36000000-0000-4000-8000-000000002006');
-  hidden_report := public.results_leader_detail('36000000-0000-4000-8000-000000002007');
+  single_response_report := public.results_leader_detail('36000000-0000-4000-8000-000000002007');
   assert visible_report->'org_overall' = overview->'overall';
   assert visible_report->'hidden' = 'false'::jsonb;
   assert jsonb_array_length(visible_report->'comments') = 3;
-  assert hidden_report->'hidden' = 'true'::jsonb and hidden_report->'overall' = 'null'::jsonb;
-  assert hidden_report->'comments' = '[]'::jsonb;
+  assert single_response_report->'hidden' = 'false'::jsonb and single_response_report->'overall' = '2'::jsonb;
+  assert jsonb_array_length(single_response_report->'comments'->0->'items') = 1;
   assert jsonb_array_length(public.results_leaders()) = 2;
   begin
     perform public.reopen_assessment('36000000-0000-4000-8000-000000003101');

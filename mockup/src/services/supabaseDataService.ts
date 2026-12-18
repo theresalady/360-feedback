@@ -45,7 +45,7 @@ type DashboardOverviewRow = {
   competencies: Array<DashboardScoreRow & { title: string; short_title: string | null; distribution: number[] }>
   departments: Array<{ department_id: string; overall: number | null; competencies: DashboardScoreRow[] }>
 }
-type DashboardLeaderRow = { leader_id: string; overall: number | null; hidden: boolean; competencies: DashboardScoreRow[] }
+type DashboardLeaderRow = { leader_id: string; overall: number | null; competencies: DashboardScoreRow[] }
 const toDashboardScore = (row: DashboardScoreRow) => ({ questionId: row.question_id, average: row.average, count: row.count })
 
 type VersionRow = {
@@ -166,22 +166,20 @@ export function createSupabaseDataService(): DataService {
       current()
       const client = await getSupabaseClient()
       const filter = { p_department_id: departmentId }
-      const [overview, leaders, version, settings, assignments, reportingPeriod] = await Promise.all([
+      const [overview, leaders, version, assignments, reportingPeriod] = await Promise.all([
         client.rpc('results_overview', filter),
         client.rpc('results_leaders', filter),
         client.from('questionnaire_versions').select('scale').eq('id', period.questionnaireVersionId).single(),
-        client.from('app_settings').select('min_response_threshold').eq('id', true).maybeSingle(),
         readAll<AssignmentRow>(client, 'assignments', assignmentColumns, ['id'], { period_id: period.id }),
         client.from('assessment_periods').select('id').order('status').order('start_date', { ascending: false })
           .order('id', { ascending: false }).limit(1).maybeSingle(),
       ])
-      const error = [overview, leaders, version, settings, reportingPeriod].find((response) => response.error)?.error
+      const error = [overview, leaders, version, reportingPeriod].find((response) => response.error)?.error
       if (error) throw new Error(error.message)
       if (reportingPeriod.data?.id !== period.id) throw new Error('The reporting period has changed. Reload the page to see the current period.')
       const summary = overview.data as DashboardOverviewRow
       return {
         scale: version.data?.scale ?? [],
-        threshold: Math.max(3, settings.data?.min_response_threshold ?? 3),
         assignments: assignments.map(toAssignment),
         overall: summary.overall,
         competencies: summary.competencies.map((row) => ({
@@ -192,7 +190,7 @@ export function createSupabaseDataService(): DataService {
           id: row.department_id, overall: row.overall, competencies: row.competencies.map(toDashboardScore),
         })),
         leaders: (leaders.data as DashboardLeaderRow[]).map((row) => ({
-          id: row.leader_id, overall: row.overall, hidden: row.hidden, competencies: row.competencies.map(toDashboardScore),
+          id: row.leader_id, overall: row.overall, competencies: row.competencies.map(toDashboardScore),
         })),
       }
     },
@@ -230,7 +228,7 @@ export function createSupabaseDataService(): DataService {
       const { data, error } = await client.rpc('results_leader_detail', { p_leader_id: leaderId })
       if (error) throw new Error(error.message)
       const detail = data as {
-        hidden: boolean; threshold: number; overall: number | null; org_overall: number | null
+        overall: number | null; org_overall: number | null
         assigned: number; submitted: number; in_progress: number; not_started: number
         competencies: Array<DashboardOverviewRow['competencies'][number] & { org_average: number | null }>
         comments: Array<{ question_id: string; items: string[] }>
@@ -239,15 +237,14 @@ export function createSupabaseDataService(): DataService {
       const comments = new Map(detail.comments.map((comment) => [comment.question_id, comment.items]))
       const stats = report.stats.map((stat) => {
         const score = scores.get(stat.questionId)
-        return !detail.hidden && score ? { ...stat, average: score.average, count: score.count, distribution: score.distribution } : stat
+        return score ? { ...stat, average: score.average, count: score.count, distribution: score.distribution } : stat
       })
       const ranked = stats.filter(({ average }) => average !== null).sort((a, b) => (b.average ?? 0) - (a.average ?? 0))
       return {
-        ...report, stats, overall: detail.hidden ? null : detail.overall, orgOverall: detail.org_overall,
-        meetsThreshold: !detail.hidden, threshold: detail.threshold, previous: null,
+        ...report, stats, overall: detail.overall, orgOverall: detail.org_overall, previous: null,
         orgStats: report.orgStats.map((stat) => ({ ...stat, average: scores.get(stat.questionId)?.org_average ?? null })),
         strongest: ranked.slice(0, 2), opportunities: [...ranked].reverse().slice(0, 2),
-        comments: detail.hidden ? [] : report.comments.map(({ question }) => ({ question, items: comments.get(question.id) ?? [] })),
+        comments: report.comments.map(({ question }) => ({ question, items: comments.get(question.id) ?? [] })),
         completion: {
           total: detail.assigned, completed: detail.submitted, inProgress: detail.in_progress, notStarted: detail.not_started,
           rate: detail.assigned ? detail.submitted / detail.assigned : null,
@@ -317,7 +314,7 @@ export function createSupabaseDataService(): DataService {
             })),
         })),
         assignments: assignments.map((row) => ({ ...toAssignment(row), answers: answersByAssignment.get(row.id) ?? {} })),
-        settings: { minResponseThreshold: 3, adminRole },
+        settings: { adminRole },
       }
       return db
     },

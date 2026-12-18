@@ -260,9 +260,6 @@ export interface IndividualReport {
   orgStats: CompetencyStat[]
   orgOverall: number | null
   previous: { period: AssessmentPeriod; stats: CompetencyStat[]; overall: number | null } | null
-  /** false when responses < threshold → results must stay hidden */
-  meetsThreshold: boolean
-  threshold: number
   strongest: CompetencyStat[]
   opportunities: CompetencyStat[]
   comments: Array<{ question: Question; items: string[] }>
@@ -288,15 +285,12 @@ export function buildIndividualReport(db: Database, leaderId: ID, periodId: ID):
   const completion = completionStats(mine)
   const orgStats = competencyStats(periodAssignments, questions)
 
-  const threshold = Math.max(3, db.settings.minResponseThreshold)
   const prev = previousPeriod(db, period)
   let previous: IndividualReport['previous'] = null
   if (prev) {
     const previousAssignments = db.assignments.filter((a) => a.periodId === prev.id && a.evaluateeId === leaderId)
-    if (completionStats(previousAssignments).completed >= threshold) {
-      const prevStats = competencyStats(previousAssignments, ratingQuestions(getVersionForPeriod(db, prev.id)))
-      previous = { period: prev, stats: prevStats, overall: overallScore(prevStats) }
-    }
+    const prevStats = competencyStats(previousAssignments, ratingQuestions(getVersionForPeriod(db, prev.id)))
+    previous = { period: prev, stats: prevStats, overall: overallScore(prevStats) }
   }
 
   const ranked = stats.filter((s) => s.average !== null).sort((a, b) => (b.average ?? 0) - (a.average ?? 0))
@@ -318,8 +312,6 @@ export function buildIndividualReport(db: Database, leaderId: ID, periodId: ID):
     orgStats,
     orgOverall: overallScore(orgStats),
     previous,
-    meetsThreshold: completion.completed >= threshold,
-    threshold,
     strongest: ranked.slice(0, 2),
     opportunities: [...ranked].reverse().slice(0, 2),
     comments,

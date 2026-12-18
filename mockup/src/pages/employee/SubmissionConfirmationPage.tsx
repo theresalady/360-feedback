@@ -28,7 +28,7 @@ export function SubmissionConfirmationPage() {
           <div className="space-y-2">
             <h1 className="text-2xl font-semibold tracking-tight text-slate-900">Assessment submitted</h1>
             <p className="text-sm text-slate-600">
-              Terima kasih. Your feedback for <span className="font-medium text-slate-900">{person?.name}</span> was received on {formatDateTime(assignment.submittedAt)}. It will be reported anonymously together with other responses.
+              Terima kasih. Your feedback for <span className="font-medium text-slate-900">{person?.name}</span> was received on {formatDateTime(assignment.submittedAt)}. Reports omit your name and email.
             </p>
           </div>
           <div className="w-full space-y-2 rounded-lg bg-slate-50 p-4 text-left">

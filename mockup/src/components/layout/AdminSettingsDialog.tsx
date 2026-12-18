@@ -4,7 +4,6 @@ import { toast } from 'sonner'
 import { FormField } from '@/components/shared/States'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog'
-import { Input } from '@/components/ui/input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { actions, errorMessage } from '@/store/actions'
 import { useDb } from '@/store/appStore'
@@ -26,11 +25,11 @@ export function AdminSettingsDialog({ open, onOpenChange }: { open: boolean; onO
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Demo &amp; privacy settings</DialogTitle>
+          <DialogTitle>Demo settings</DialogTitle>
           <DialogDescription>These controls stand in for role-based access that Supabase Row Level Security will enforce in production.</DialogDescription>
         </DialogHeader>
 
-        <FormField label="Signed-in role (demo)" htmlFor="role" hint="HR Admin can open raw responses and reopen submitted assessments. HR Viewer sees anonymised results only.">
+        <FormField label="Signed-in role (demo)" htmlFor="role" hint="HR Admin can reopen submitted assessments. Both HR roles can view reports.">
           <Select value={db.settings.adminRole ?? undefined} onValueChange={(v) => void update({ adminRole: v as AdminRole })}>
             <SelectTrigger id="role">
               <SelectValue />
@@ -40,21 +39,6 @@ export function AdminSettingsDialog({ open, onOpenChange }: { open: boolean; onO
               <SelectItem value="hr_viewer">HR Viewer</SelectItem>
             </SelectContent>
           </Select>
-        </FormField>
-
-        <FormField label="Minimum responses to show results" htmlFor="threshold" hint="A leader’s scores and comments stay hidden until at least this many assessments are submitted, so individual respondents can’t be identified.">
-          <Input
-            id="threshold"
-            type="number"
-            min={3}
-            max={20}
-            className="w-28"
-            value={db.settings.minResponseThreshold}
-            onChange={(e) => {
-              const n = Number(e.target.value)
-              if (Number.isInteger(n) && n >= 3 && n <= 20) void update({ minResponseThreshold: n })
-            }}
-          />
         </FormField>
 
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border bg-slate-50 p-4">

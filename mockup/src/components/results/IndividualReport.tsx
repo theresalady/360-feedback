@@ -4,7 +4,6 @@ import { CompetencyBars } from '@/components/charts/CompetencyBars'
 import { CompetencyRadar } from '@/components/charts/CompetencyRadar'
 import { RatingDistribution } from '@/components/charts/RatingDistribution'
 import { EmployeeAvatar } from '@/components/shared/EmployeeAvatar'
-import { EmptyState } from '@/components/shared/States'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
@@ -60,6 +59,7 @@ function Comments({ title, items, featured = false }: { title: string; items: st
 export function IndividualReport({ report }: { report: Report }) {
   const db = useDb()
   const { leader, stats, orgStats } = report
+  const hasResponses = report.completion.completed > 0
   const department = db.departments.find((d) => d.id === leader.departmentId)?.name
   const vsOrg = report.overall !== null && report.orgOverall !== null ? report.overall - report.orgOverall : null
   const fileBase = `360-feedback-${leader.name.replace(/\s+/g, '-').toLowerCase()}`
@@ -105,7 +105,7 @@ export function IndividualReport({ report }: { report: Report }) {
         </div>
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <Button variant="outline" disabled={!report.meetsThreshold}>
+            <Button variant="outline" disabled={!hasResponses}>
               <Download /> Export
             </Button>
           </DropdownMenuTrigger>
@@ -123,8 +123,8 @@ export function IndividualReport({ report }: { report: Report }) {
       <Card>
         <dl className="grid grid-cols-2 divide-slate-200 lg:grid-cols-4 lg:divide-x">
           {[
-            { label: 'Average score', value: report.meetsThreshold ? formatScore(report.overall) : 'N/A', hint: 'scale 1–5' },
-            { label: 'vs organisation', value: report.meetsThreshold ? signed(vsOrg) : 'N/A', hint: `organisation ${formatScore(report.orgOverall)}` },
+            { label: 'Average score', value: formatScore(report.overall), hint: 'scale 1–5' },
+            { label: 'vs organisation', value: signed(vsOrg), hint: `organisation ${formatScore(report.orgOverall)}` },
             { label: 'Responses', value: String(report.completion.completed), hint: `of ${report.completion.total} assigned` },
             { label: 'Completion', value: formatPercent(report.completion.rate), hint: `${report.completion.total - report.completion.completed} outstanding` },
           ].map((m) => (
@@ -137,9 +137,7 @@ export function IndividualReport({ report }: { report: Report }) {
         </dl>
       </Card>
 
-      {!report.meetsThreshold ? (
-        <EmptyState icon={EyeOff} title="Results hidden" description={`${report.completion.completed} of the ${report.threshold} responses needed to keep respondents anonymous.`} />
-      ) : (
+      {hasResponses && (
         <>
           <Card>
             <CardHeader>
@@ -165,7 +163,7 @@ export function IndividualReport({ report }: { report: Report }) {
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h3 className="text-lg font-semibold tracking-tight text-slate-900">Written feedback</h3>
             <Badge variant="neutral">
-              <EyeOff className="h-3.5 w-3.5" /> Anonymous
+              <EyeOff className="h-3.5 w-3.5" /> Evaluator names omitted
             </Badge>
           </div>
           {strengths && <Comments title={strengths.question.title} items={strengths.items} featured />}

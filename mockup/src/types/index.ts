@@ -88,8 +88,6 @@ export interface Assignment {
 export type AdminRole = 'hr_admin' | 'hr_viewer'
 
 export interface AppSettings {
-  /** Minimum submitted responses before anonymised results are shown. */
-  minResponseThreshold: number
   /** HR role of the current session. */
   adminRole: AdminRole | null
 }

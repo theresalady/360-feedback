@@ -81,14 +81,11 @@ export function DashboardPage() {
         { name: 'Competencies', rows: view.stats.map((s) => ({ Competency: s.title, Average: s.average === null ? null : Number(s.average.toFixed(2)), Responses: s.count, 'Rated 1': s.distribution[0], 'Rated 2': s.distribution[1], 'Rated 3': s.distribution[2], 'Rated 4': s.distribution[3], 'Rated 5': s.distribution[4] })) },
         {
           name: 'Leaders',
-          rows: view.leaders.map((l) => {
-            const visible = !l.hidden
-            return {
-              Leader: l.leader.name, Submitted: l.completion.completed, Assigned: l.completion.total,
-              Overall: visible && l.overall !== null ? Number(l.overall.toFixed(2)) : null,
-              ...Object.fromEntries(l.stats.map((s) => [s.shortTitle, visible && s.average !== null ? Number(s.average.toFixed(2)) : null])),
-            }
-          }),
+          rows: view.leaders.map((l) => ({
+            Leader: l.leader.name, Submitted: l.completion.completed, Assigned: l.completion.total,
+            Overall: l.overall === null ? null : Number(l.overall.toFixed(2)),
+            ...Object.fromEntries(l.stats.map((s) => [s.shortTitle, s.average === null ? null : Number(s.average.toFixed(2))])),
+          })),
         },
       ])
       toast.success('Dashboard summary exported')
@@ -177,7 +174,7 @@ export function DashboardPage() {
         </CardHeader>
         <CardContent>
           {view.leaders.length ? (
-            <LeaderHeatmap leaders={view.leaders} competencies={view.stats} threshold={view.threshold} linkToReports />
+            <LeaderHeatmap leaders={view.leaders} competencies={view.stats} linkToReports />
           ) : (
             <EmptyState title="No leaders in this selection" description="Add assignments for this period to see results here." />
           )}

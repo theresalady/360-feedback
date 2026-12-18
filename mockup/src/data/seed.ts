@@ -272,6 +272,6 @@ export function createSeedDatabase(): Database {
     periods: [active],
     questionnaireVersions: [INITIAL_QUESTIONNAIRE],
     assignments,
-    settings: { minResponseThreshold: 3, adminRole: 'hr_admin' },
+    settings: { adminRole: 'hr_admin' },
   }
 }

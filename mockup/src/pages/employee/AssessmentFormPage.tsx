@@ -138,8 +138,8 @@ export function AssessmentFormPage() {
         <aside className="flex items-start gap-3 rounded-xl border border-teal-200 bg-teal-50 p-4 text-sm text-teal-950">
           <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0" aria-hidden="true" />
           <div>
-            <p className="font-semibold">Your feedback is reported anonymously</p>
-            <p className="mt-1">Reports show combined ratings and comments without your name or email. Please leave out names and details that could identify you in written feedback.</p>
+            <p className="font-semibold">Reports omit your name and email</p>
+            <p className="mt-1">Submitted feedback can appear in reports from the first response. Please leave out names and details that could identify you in written feedback.</p>
           </div>
         </aside>
       )}
@@ -237,7 +237,7 @@ export function AssessmentFormPage() {
         title="Submit this assessment?"
         description={
           <>
-            Your feedback for <span className="font-medium text-slate-900">{person.name}</span> will be final and reported anonymously. You won’t be able to change it after submitting.
+            Your feedback for <span className="font-medium text-slate-900">{person.name}</span> will appear in reports without your name or email. You won’t be able to change it after submitting.
           </>
         }
         confirmLabel="Yes, submit"

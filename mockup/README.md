@@ -46,7 +46,7 @@ The demo admin password is checked in the browser and is visible in the source, 
 | Employees | Search, filter, sort, paginate, add/edit, bulk import from Excel/CSV. |
 | Questionnaire | Edit questions, types, behavioural examples and order; preview; publish as a new version while keeping history. All questions are required. |
 
-The gear icon in the admin top bar holds the **demo role** (HR Admin / HR Viewer), the **minimum-response threshold** for showing anonymised results, and **Reset demo data**.
+The gear icon in the admin top bar holds the **demo role** (HR Admin / HR Viewer) and **Reset demo data**.
 
 ### Demo scenario
 
@@ -101,7 +101,7 @@ Follow the [repository deployment instructions](../README.md). The workflow at t
 3. Sign in as HR. In **Employees → Import**, download the template or use the columns `Name`, `Email`, `Position`, `Department`, and `Is Leader`. Existing employees are matched by email regardless of case. Blank positions keep the current value or default to `Staff` for new employees. Invalid rows are listed by spreadsheet row number.
 4. In **Assignments → Upload Excel / CSV**, use the Mapping 360 Feedback template. `Nama` and `Email` identify the evaluator who will fill out the assessments. Fill `Superior`, `Direct Reports 1–8`, and `Peers 1–24` with the people they should assess, one name or email per cell. Names that are new to the roster are added as evaluatees without requiring an email. Review the matches and skipped cells before confirming. Re-importing adds new evaluator–evaluatee pairs and updates the relationship for existing pairs in the current cycle while preserving answers and assignments outside the workbook. The existing `Evaluator Email` and `Evaluatee Email` format is also supported.
 
-Use **Individual results → Download all results** for one Excel workbook with the current cycle’s employee summaries, competency scores, and anonymous comments. The summary includes employees without assignments. Scores and comments follow the individual report’s anonymity threshold.
+Use **Individual results → Download all results** for one Excel workbook with the current cycle’s employee summaries, competency scores, and comments. The summary includes employees without assignments. Scores and comments are available from the first submission. Reports omit evaluator names and emails.
 
 ## Security notes
 
