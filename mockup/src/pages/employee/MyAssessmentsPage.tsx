@@ -12,6 +12,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { answerProgress, completionStats, formatPercent, getVersionForPeriod } from '@/domain/analytics'
 import { formatDate } from '@/lib/utils'
 import type { AssignmentStatus, EvaluateeRelationship } from '@/types'
+import { AssessmentGuide } from './AssessmentGuide'
 import { useEmployeeSession } from './useEmployeeSession'
 
 const ACTION: Record<AssignmentStatus, string> = {
@@ -95,6 +96,8 @@ export function MyAssessmentsPage() {
           </dl>
         </CardContent>
       </Card>
+
+      <AssessmentGuide />
 
       <section aria-labelledby="assigned-heading" className="space-y-3">
         <h2 id="assigned-heading" className="text-base font-semibold text-slate-900">
