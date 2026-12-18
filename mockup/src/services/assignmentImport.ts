@@ -17,7 +17,7 @@ export const MAPPING_SHEET_NAME = 'Mapping 360 Feedback'
 export const UNASSIGNED_DEPARTMENT = 'Unassigned'
 
 const headerKey = (header: string) => header.trim().toLowerCase().replace(/[\s_-]+/g, '')
-const nameKey = (name: string) => name.normalize('NFC').trim().replace(/\s+/g, ' ').toLowerCase()
+export const employeeNameKey = (name: string) => name.normalize('NFC').trim().replace(/\s+/g, ' ').toLowerCase()
 const cellText = (value: unknown) => String(value ?? '').trim()
 const pairKey = ({ evaluatorId, evaluateeId }: Pair) => `${evaluatorId}:${evaluateeId}`
 
@@ -30,6 +30,7 @@ const evaluateeRelationship = (key: string): EvaluateeRelationship | undefined =
 
 export interface MappingPreview extends FeedbackMappingInput {
   assignments: MappingAssignment[]
+  newEvaluatees: string[]
   unchanged: number
   skipped: Array<{ row: number; column: string; reason: string }>
 }
@@ -46,7 +47,7 @@ export function readAssignmentImport(rows: SpreadsheetRow[], employees: Employee
     return relationship ? [{ column, relationship }] : []
   })
   type Person = Pick<Employee, 'id' | 'name' | 'email' | 'status'>
-  const byEmail = new Map<string, Person>(employees.map((employee) => [normaliseEmail(employee.email), employee]))
+  const byEmail = new Map<string, Person>(employees.filter(({ email }) => email).map((employee) => [normaliseEmail(employee.email), employee]))
   const fromEmail = (value: unknown) => byEmail.get(normaliseEmail(cellText(value)))
 
   if (evaluatorColumn && evaluateeColumn && !relationshipColumns.length) {
@@ -61,24 +62,38 @@ export function readAssignmentImport(rows: SpreadsheetRow[], employees: Employee
     throw new Error('Use Name or Nama and Email with Superior, Direct Reports or Peers, or use Evaluator Email and Evaluatee Email.')
   }
 
-  const preview: MappingPreview = { newEmployees: [], assignments: [], unchanged: 0, skipped: [] }
-  for (const row of rows) {
-    const email = normaliseEmail(cellText(row[emailColumn]))
-    const name = cellText(row[nameColumn])
-    if (byEmail.has(email) || !isEmployeeEmail(email) || Array.from(name).length < 2) continue
-    preview.newEmployees.push({ name, email })
-    byEmail.set(email, { id: email, name, email, status: 'active' })
-  }
-
+  const preview: MappingPreview = { newEmployees: [], assignments: [], newEvaluatees: [], unchanged: 0, skipped: [] }
   const byName = new Map<string, Map<string, Person>>()
   const addName = (name: string, employee: Person) => {
-    const key = nameKey(name)
+    const key = employeeNameKey(name)
     if (!key) return
     const matches = byName.get(key) ?? new Map<string, Person>()
     matches.set(employee.id, employee)
     byName.set(key, matches)
   }
   for (const employee of employees) addName(employee.name, employee)
+  const newEmailsByName = new Map<string, Set<string>>()
+  const newProfiles: FeedbackMappingInput['newEmployees'] = []
+  for (const row of rows) {
+    const email = normaliseEmail(cellText(row[emailColumn]))
+    const name = cellText(row[nameColumn])
+    const employee = fromEmail(email)
+    if (employee) {
+      addName(name, employee)
+    } else if (isEmployeeEmail(email) && Array.from(name).length >= 2) {
+      const key = employeeNameKey(name)
+      const emails = newEmailsByName.get(key) ?? new Set<string>()
+      emails.add(email)
+      newEmailsByName.set(key, emails)
+      newProfiles.push({ name, email })
+    }
+  }
+  for (const { name, email } of newProfiles) {
+    const key = employeeNameKey(name)
+    if (byName.has(key) || newEmailsByName.get(key)?.size !== 1 || byEmail.has(email)) continue
+    preview.newEmployees.push({ name, email })
+    byEmail.set(email, { id: email, name, email, status: 'active' })
+  }
   for (const row of rows) {
     const employee = fromEmail(row[emailColumn])
     if (employee) addName(cellText(row[nameColumn]), employee)
@@ -86,13 +101,22 @@ export function readAssignmentImport(rows: SpreadsheetRow[], employees: Employee
 
   const saved = new Map(existing.map((assignment) => [pairKey(assignment), assignment]))
   const seen = new Map<string, MappingAssignment | null>()
+  const newEvaluatees = new Set<string>()
   rows.forEach((row, index) => {
     const rowNumber = typeof row.__rowNum__ === 'number' ? row.__rowNum__ + 1 : index + 2
     const email = cellText(row[emailColumn])
     const evaluator = fromEmail(email)
     const skip = (column: string, reason: string) => preview.skipped.push({ row: rowNumber, column, reason })
     if (!evaluator) {
-      skip(emailColumn, isEmployeeEmail(email) ? 'Enter the evaluator’s name to add this email.' : 'Enter a valid email for the evaluator on this row.')
+      const name = cellText(row[nameColumn])
+      const key = employeeNameKey(name)
+      if ([...(byName.get(key)?.values() ?? [])].some((person) => !person.email) && isEmployeeEmail(email)) {
+        skip(emailColumn, `Add this email to the existing profile for “${name}” in Employees before assigning them as an evaluator.`)
+      } else if (byName.has(key) || (newEmailsByName.get(key)?.size ?? 0) > 1) {
+        skip(emailColumn, `“${name}” is listed with a different email. Use the registered email or verify the name and email in Employees.`)
+      } else {
+        skip(emailColumn, isEmployeeEmail(email) ? 'Enter the evaluator’s name to add this email.' : 'Enter a valid email for the evaluator on this row.')
+      }
       return
     }
     if (evaluator.status !== 'active') {
@@ -103,14 +127,20 @@ export function readAssignmentImport(rows: SpreadsheetRow[], employees: Employee
     for (const { column, relationship } of relationshipColumns) {
       const value = cellText(row[column])
       if (!value) continue
-      const matches = value.includes('@') ? [fromEmail(value)] : [...(byName.get(nameKey(value))?.values() ?? [])]
+      const keyByName = employeeNameKey(value)
+      const matches = value.includes('@') ? [fromEmail(value)] : [...(byName.get(keyByName)?.values() ?? [])]
       if (matches.length > 1) {
         skip(column, `More than one employee matches “${value}”. Enter their email address.`)
         continue
       }
-      const [evaluatee] = matches
+      let [evaluatee] = matches
+      if (!evaluatee && !value.includes('@') && Array.from(value).length >= 2 && !newEmailsByName.has(keyByName)) {
+        evaluatee = { id: `name:${keyByName}`, name: value, email: '', status: 'active' }
+        addName(value, evaluatee)
+        newEvaluatees.add(value)
+      }
       if (!evaluatee) {
-        skip(column, `Evaluatee “${value}” was not found. Add their name and email in Employees or in a Nama and Email row in this workbook.`)
+        skip(column, `Could not match “${value}”. Enter a name or a registered email.`)
         continue
       }
       if (evaluatee.status !== 'active' || evaluator.id === evaluatee.id) {
@@ -132,7 +162,7 @@ export function readAssignmentImport(rows: SpreadsheetRow[], employees: Employee
         continue
       }
       seen.set(key, {
-        evaluatorEmail: normaliseEmail(evaluator.email), evaluateeEmail: normaliseEmail(evaluatee.email),
+        evaluatorEmail: normaliseEmail(evaluator.email), evaluateeEmail: normaliseEmail(evaluatee.email) || null,
         row: rowNumber, column, relationship, evaluatorName: evaluator.name, evaluateeName: evaluatee.name,
         updatesExisting: saved.has(key),
       })
@@ -146,5 +176,6 @@ export function readAssignmentImport(rows: SpreadsheetRow[], employees: Employee
       preview.assignments.push(assignment)
     }
   }
+  preview.newEvaluatees = [...new Set(preview.assignments.map(({ evaluateeName }) => evaluateeName))].filter((name) => newEvaluatees.has(name))
   return { kind: 'mapping' as const, preview }
 }

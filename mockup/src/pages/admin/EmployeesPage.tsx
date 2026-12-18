@@ -33,11 +33,14 @@ const schema = z.object({
   isLeader: z.boolean(),
   active: z.boolean(),
 })
+const evaluateeSchema = schema.extend({ email: schema.shape.email.or(z.literal('')) })
 type FormValues = z.infer<typeof schema>
 
 function EmployeeDialog({ open, onOpenChange, employee }: { open: boolean; onOpenChange: (o: boolean) => void; employee: Employee | null }) {
   const db = useDb()
-  const { register, handleSubmit, control, reset, formState } = useForm<FormValues>({ resolver: zodResolver(schema) })
+  const { register, handleSubmit, control, reset, formState } = useForm<FormValues>({
+    resolver: zodResolver(employee && !employee.email ? evaluateeSchema : schema),
+  })
   useEffect(() => {
     if (open)
       reset(
@@ -376,7 +379,7 @@ export function EmployeesPage() {
                       <EmployeeAvatar name={e.name} size="sm" />
                       <div>
                         <span className="block font-medium text-slate-900">{e.name}</span>
-                        <span className="block text-xs text-slate-600">{e.email}</span>
+                        <span className="block text-xs text-slate-600">{e.email || 'Evaluatee only'}</span>
                       </div>
                     </div>
                   </TableCell>

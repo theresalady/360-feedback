@@ -24,6 +24,17 @@ const mapping = readAssignmentImport([{
   'Direct Reports 1': directReport.name, 'Peers 1': peer.name,
 }], db.employees, [{ evaluatorId: evaluator.id, evaluateeId: superior.id, relationship: 'direct_report' }])
 const mappedAssignments = mapping.kind === 'mapping' ? mapping.preview.assignments : []
+const duplicateImport = readAssignmentImport([
+  { Nama: evaluator.name, Email: evaluator.email, 'Peers 1': peer.name, 'Peers 2': peer.email },
+  { Nama: ` ${evaluator.name.toUpperCase().replaceAll(' ', '  ')} `, Email: 'different@example.test' },
+  { Nama: 'New Person', Email: 'first@example.test' },
+  { Nama: 'new person', Email: 'second@example.test' },
+], db.employees, [{ evaluatorId: evaluator.id, evaluateeId: peer.id, relationship: 'peer' }])
+const duplicatePreview = duplicateImport.kind === 'mapping' ? duplicateImport.preview : undefined
+const nameOnlyImport = readAssignmentImport([
+  { Nama: evaluator.name, Email: evaluator.email, 'Direct Reports 1': 'Name Only', 'Direct Reports 2': 'name  only' },
+], db.employees, [])
+const nameOnlyPreview = nameOnlyImport.kind === 'mapping' ? nameOnlyImport.preview : undefined
 
 const checks: Array<[string, unknown, unknown]> = [
   ['employees', db.employees.length, 48],
@@ -44,6 +55,13 @@ const checks: Array<[string, unknown, unknown]> = [
   ['mapping updates the relationship on an existing assignment', mappedAssignments.find((a) => a.evaluateeEmail === superior.email && a.updatesExisting)?.relationship, 'superior'],
   ['mapping identifies the evaluator’s direct report', mappedAssignments.find((a) => a.evaluateeEmail === directReport.email)?.relationship, 'direct_report'],
   ['mapping identifies the evaluator’s peer', mappedAssignments.find((a) => a.evaluateeEmail === peer.email)?.relationship, 'peer'],
+  ['mapping does not add a second assignment for the same pair', duplicatePreview?.assignments.length, 0],
+  ['mapping counts an unchanged pair once', duplicatePreview?.unchanged, 1],
+  ['mapping does not create profiles with conflicting emails', duplicatePreview?.newEmployees.length, 0],
+  ['mapping flags each conflicting profile row', duplicatePreview?.skipped.filter((item) => item.reason.includes('different email')).length, 3],
+  ['mapping adds a name-only evaluatee once', nameOnlyPreview?.newEvaluatees.length, 1],
+  ['mapping assigns the name-only evaluatee', nameOnlyPreview?.assignments[0]?.evaluateeName, 'Name Only'],
+  ['name-only evaluatees do not require email', nameOnlyPreview?.assignments[0]?.evaluateeEmail, null],
 ]
 let failed = 0
 for (const [name, actual, expected] of checks) {

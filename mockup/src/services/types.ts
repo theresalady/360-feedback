@@ -35,7 +35,9 @@ export interface AssignResult {
 
 export interface FeedbackMappingInput {
   newEmployees: Array<Pick<Employee, 'name' | 'email'>>
-  assignments: Array<{ evaluatorEmail: string; evaluateeEmail: string; relationship: EvaluateeRelationship }>
+  assignments: Array<{ evaluatorEmail: string; relationship: EvaluateeRelationship } & (
+    { evaluateeEmail: string; evaluateeName?: string } | { evaluateeEmail: null; evaluateeName: string }
+  )>
 }
 
 export interface FeedbackMappingResult extends AssignResult {

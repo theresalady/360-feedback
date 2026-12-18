@@ -55,6 +55,7 @@ export function AssignmentsPage() {
   const deptName = (id?: string) => db.departments.find((d) => d.id === id)?.name ?? '—'
   const inPeriod = useMemo(() => db.assignments.filter((a) => a.periodId === periodId), [db.assignments, periodId])
   const candidates = db.employees.filter((e) => e.status === 'active').sort((a, b) => a.name.localeCompare(b.name))
+  const evaluatorCandidates = candidates.filter((employee) => employee.email)
   const leaders = candidates.filter((employee) => employee.isLeader)
   const locked = Boolean(cycle && cycle.status !== 'active')
 
@@ -111,7 +112,7 @@ export function AssignmentsPage() {
 
   const autoAssign = () => {
     const unassignedId = db.departments.find(({ name }) => name === UNASSIGNED_DEPARTMENT)?.id
-    const pairs = candidates
+    const pairs = evaluatorCandidates
       .filter((employee) => !employee.isLeader && employee.departmentId !== unassignedId)
       .flatMap((employee) => leaders.filter((leader) => leader.departmentId === employee.departmentId)
         .map((leader) => ({ evaluatorId: employee.id, evaluateeId: leader.id })))
@@ -141,7 +142,7 @@ export function AssignmentsPage() {
       ...Object.fromEntries(Array.from({ length: 8 }, (_, i) => [`Direct Reports ${i + 1}`, ''])),
       ...Object.fromEntries(Array.from({ length: 24 }, (_, i) => [`Peers ${i + 1}`, ''])),
     }
-    const evaluators = candidates.filter((employee) => employee.isLeader)
+    const evaluators = evaluatorCandidates.filter((employee) => employee.isLeader)
     const rows = evaluators.map(({ name, email }, i) => ({ No: i + 1, Nama: name, Email: email, ...relationshipColumns }))
     return exportWorkbook('360-feedback-mapping-template', [{
       name: MAPPING_SHEET_NAME,
@@ -297,6 +298,14 @@ export function AssignmentsPage() {
                 </ul>
               </details>
             )}
+            {mapping.newEvaluatees.length > 0 && (
+              <details className="rounded-md border p-3 text-sm text-slate-700">
+                <summary className="cursor-pointer font-medium">{mapping.newEvaluatees.length} new people to assess, added by name</summary>
+                <ul className="mt-2 max-h-32 space-y-1 overflow-auto">
+                  {mapping.newEvaluatees.map((name) => <li key={name}>{name}</li>)}
+                </ul>
+              </details>
+            )}
             {mapping.assignments.length > 0 && (
               <div className="max-h-64 overflow-auto rounded-md border">
                 <Table>
@@ -446,7 +455,7 @@ export function AssignmentsPage() {
                       <SelectValue placeholder="Select an employee" />
                     </SelectTrigger>
                     <SelectContent>
-                      {candidates.map((candidate) => (
+                      {evaluatorCandidates.map((candidate) => (
                         <SelectItem key={candidate.id} value={candidate.id}>
                           {candidate.name} · {deptName(candidate.departmentId)}
                         </SelectItem>

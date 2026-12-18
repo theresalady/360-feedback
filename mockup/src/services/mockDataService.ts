@@ -2,7 +2,7 @@ import { createSeedDatabase, SCHEMA_VERSION } from '@/data/seed'
 import { buildIndividualReport, getAssessmentCycle } from '@/domain/analytics'
 import { delay, uid } from '@/lib/utils'
 import type { Answers, Assignment, Database, Employee, ID } from '@/types'
-import { UNASSIGNED_DEPARTMENT } from './assignmentImport'
+import { employeeNameKey, UNASSIGNED_DEPARTMENT } from './assignmentImport'
 import { isEmployeeEmail, normaliseEmail, prepareEmployeeImport } from './employeeImport'
 import type { AssignResult, DataService, EmployeeInput, ImportResult } from './types'
 
@@ -136,7 +136,7 @@ export function createMockDataService(): DataService {
     async requestAccess(email) {
       await delay(500)
       const target = normaliseEmail(email)
-      return current().employees.find((e) => e.email.toLowerCase() === target && e.status === 'active') ?? null
+      return current().employees.find((e) => e.email && e.email.toLowerCase() === target && e.status === 'active') ?? null
     },
 
     async adminSignIn(email, password) {
@@ -175,7 +175,7 @@ export function createMockDataService(): DataService {
       await delay(LATENCY)
       const state = current()
       const email = normaliseEmail(input.email)
-      if (state.employees.some((e) => e.email.toLowerCase() === email && e.id !== input.id)) {
+      if (email && state.employees.some((e) => e.email.toLowerCase() === email && e.id !== input.id)) {
         throw new Error('Another employee already uses this email address.')
       }
       if (input.id) {
@@ -268,7 +268,8 @@ export function createMockDataService(): DataService {
     async importFeedbackMapping({ newEmployees, assignments }) {
       await delay(LATENCY + 150)
       const state = current()
-      const byEmail = new Map(state.employees.map((employee) => [normaliseEmail(employee.email), employee]))
+      const byEmail = new Map(state.employees.filter(({ email }) => email).map((employee) => [normaliseEmail(employee.email), employee]))
+      const names = new Set(state.employees.map((employee) => employeeNameKey(employee.name)))
       const added: Employee[] = []
       const existingDepartment = state.departments.find(({ name }) => name === UNASSIGNED_DEPARTMENT)
       const department = existingDepartment ?? { id: uid('dep'), name: UNASSIGNED_DEPARTMENT }
@@ -278,6 +279,11 @@ export function createMockDataService(): DataService {
           throw new Error('Each new employee needs a name and a valid email.')
         }
         if (byEmail.has(key)) continue
+        const nameKey = employeeNameKey(name)
+        if (names.has(nameKey)) {
+          throw new Error('An employee name is listed with more than one email. Verify the registered email in Employees and upload the workbook again.')
+        }
+        names.add(nameKey)
         const employee: Employee = {
           id: uid('emp'), name: name.trim(), email: key, position: 'Unspecified', departmentId: department.id,
           isLeader: true, status: 'active', managerId: null, joinDate: null,
@@ -289,13 +295,28 @@ export function createMockDataService(): DataService {
         const employee = byEmail.get(normaliseEmail(email))
         return employee?.status === 'active' ? employee.id : ''
       }
+      const emptyEmailEvaluateeId = (name: string) => {
+        const key = employeeNameKey(name)
+        const matches = [...state.employees, ...added].filter((employee) => employeeNameKey(employee.name) === key)
+        if (matches.length) return matches.length === 1 && matches[0].status === 'active' ? matches[0].id : ''
+        const employee: Employee = {
+          id: uid('emp'), name: name.trim(), email: '', position: 'Unspecified', departmentId: department.id,
+          isLeader: true, status: 'active', managerId: null, joinDate: null,
+        }
+        added.push(employee)
+        return employee.id
+      }
+      const pairs = assignments.map((assignment) => {
+        const evaluatorId = activeId(assignment.evaluatorEmail)
+        const evaluateeId = assignment.evaluateeEmail !== null ? activeId(assignment.evaluateeEmail)
+          : evaluatorId && Array.from(assignment.evaluateeName.trim()).length >= 2 ? emptyEmailEvaluateeId(assignment.evaluateeName) : ''
+        return { evaluatorId, evaluateeId, relationship: assignment.relationship }
+      })
       const { db: next, result } = assign({
         ...state,
         departments: added.length && !existingDepartment ? [...state.departments, department] : state.departments,
         employees: [...state.employees, ...added],
-      }, assignments.map(({ evaluatorEmail, evaluateeEmail, relationship }) => ({
-        evaluatorId: activeId(evaluatorEmail), evaluateeId: activeId(evaluateeEmail), relationship,
-      })))
+      }, pairs)
       return { db: commit(next), result: { ...result, employeesCreated: added.length } }
     },
 

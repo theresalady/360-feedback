@@ -9,7 +9,7 @@ import type { DataService } from './types'
 type EmployeeRow = {
   id: string
   name: string
-  email: string
+  email: string | null
   position: string
   department_id: string
   is_leader: boolean
@@ -81,7 +81,7 @@ const periodColumns = 'id,name,start_date,deadline,status,questionnaire_version_
 const assignmentColumns = '*'
 
 const toEmployee = (row: EmployeeRow): Employee => ({
-  id: row.id, name: row.name, email: row.email, position: row.position,
+  id: row.id, name: row.name, email: row.email ?? '', position: row.position,
   departmentId: row.department_id, isLeader: row.is_leader, status: row.status,
   managerId: null, joinDate: null,
 })
@@ -283,7 +283,7 @@ export function createSupabaseDataService(): DataService {
       ]) : [[], [], [], []]
       const employee = boundEmployeeId ? employees.find((row) => row.id === boundEmployeeId)
         : email && !adminRole ? employees.find((row) =>
-          row.status === 'active' && normaliseEmail(row.email) === normaliseEmail(email)) : undefined
+          row.status === 'active' && row.email && normaliseEmail(row.email) === normaliseEmail(email)) : undefined
       const [versions, questions, responses] = await Promise.all([
         adminRole || employee ? readAll<VersionRow>(client, 'questionnaire_versions', 'id,version,title,published_at,change_note,scale') : [],
         adminRole || employee ? readAll<QuestionRow>(client, 'questions', 'id,version_id,position,type,title,short_title,description,behavioral_examples') : [],
@@ -326,7 +326,7 @@ export function createSupabaseDataService(): DataService {
       current()
       const client = await getSupabaseClient()
       const values = {
-        name: input.name.trim(), email: normaliseEmail(input.email), position: input.position.trim(),
+        name: input.name.trim(), email: normaliseEmail(input.email) || null, position: input.position.trim(),
         department_id: input.departmentId, is_leader: input.isLeader, status: input.status,
       }
       const employees = client.from('employees')
@@ -387,12 +387,17 @@ export function createSupabaseDataService(): DataService {
         if (error?.code === '42703') throw new Error('Apply migration 14 (Assignment relationships) in Supabase before importing this mapping.')
         if (error) throw new Error(error.message)
       }
-      const { data, error } = await client.rpc('import_feedback_mapping', {
+      const hasNameOnlyEvaluatees = assignments.some(({ evaluateeEmail }) => evaluateeEmail === null)
+      const { data, error } = await client.rpc(hasNameOnlyEvaluatees ? 'import_feedback_mapping_by_name' : 'import_feedback_mapping', {
         p_employees: newEmployees,
-        p_pairs: assignments.map(({ evaluatorEmail, evaluateeEmail, relationship }) => ({
-          evaluator_email: evaluatorEmail, evaluatee_email: evaluateeEmail, relationship,
+        p_pairs: assignments.map(({ evaluatorEmail, evaluateeEmail, evaluateeName, relationship }) => ({
+          evaluator_email: evaluatorEmail, evaluatee_email: evaluateeEmail,
+          evaluatee_name: evaluateeEmail === null ? evaluateeName : null, relationship,
         })),
       })
+      if (hasNameOnlyEvaluatees && error?.code === 'PGRST202') {
+        throw new Error('Apply migration 16 (Evaluatees without email) in Supabase to import people by name.')
+      }
       if (error) throw new Error(error.message)
       const imported = data as {
         department: Department | null
