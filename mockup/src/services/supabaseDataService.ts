@@ -197,16 +197,14 @@ export function createSupabaseDataService(): DataService {
     async requestAccess(email) {
       const client = await getSupabaseClient()
       await client.auth.signOut({ scope: 'local' })
-      const { data, error } = await client.functions.invoke<{ token_hash: string }>('employee-login', {
-        body: { email: normaliseEmail(email) },
-      })
+      const { error: anonError } = await client.auth.signInAnonymously()
+      if (anonError) throw anonError
+      const { error } = await client.rpc('employee_sign_in', { p_email: normaliseEmail(email) })
       if (error) {
-        const status = (error as { context?: Response }).context?.status
-        if (status === 404 || status === 403) return null
-        throw error
+        await client.auth.signOut({ scope: 'local' })
+        if (error.message.includes('NOT_REGISTERED')) return null
+        throw new Error(error.message)
       }
-      const { error: verifyError } = await client.auth.verifyOtp({ token_hash: data!.token_hash, type: 'email' })
-      if (verifyError) throw verifyError
       return null
     },
 
@@ -265,15 +263,22 @@ export function createSupabaseDataService(): DataService {
       if (error) throw error
       const adminRole = session ? await readAdminRole(client, session.user.id) : null
       const email = session && !session.user.is_anonymous ? session.user.email : undefined
-      const canRead = adminRole || email
+      let boundEmployeeId: string | null = null
+      if (session?.user.is_anonymous) {
+        const { data, error: bindError } = await client.rpc('my_employee_id')
+        if (bindError) throw new Error(bindError.message)
+        boundEmployeeId = data as string | null
+      }
+      const canRead = adminRole || email || boundEmployeeId
       const [departments, employees, periods, assignments] = canRead ? await Promise.all([
         readAll<Department>(client, 'departments', 'id,name'),
         readAll<EmployeeRow>(client, 'employees', employeeColumns),
         readAll<PeriodRow>(client, 'assessment_periods', periodColumns),
         readAll<AssignmentRow>(client, 'assignments', assignmentColumns),
       ]) : [[], [], [], []]
-      const employee = email && !adminRole ? employees.find((row) =>
-        row.status === 'active' && normaliseEmail(row.email) === normaliseEmail(email)) : undefined
+      const employee = boundEmployeeId ? employees.find((row) => row.id === boundEmployeeId)
+        : email && !adminRole ? employees.find((row) =>
+          row.status === 'active' && normaliseEmail(row.email) === normaliseEmail(email)) : undefined
       const [versions, questions, responses] = await Promise.all([
         adminRole || employee ? readAll<VersionRow>(client, 'questionnaire_versions', 'id,version,title,published_at,change_note,scale') : [],
         adminRole || employee ? readAll<QuestionRow>(client, 'questions', 'id,version_id,position,type,title,short_title,description,behavioral_examples') : [],
