@@ -5,7 +5,6 @@ import { Controller, useForm } from 'react-hook-form'
 import { toast } from 'sonner'
 import { z } from 'zod'
 import { EmployeeAvatar } from '@/components/shared/EmployeeAvatar'
-import { DepartmentSelect } from '@/components/shared/Filters'
 import { Pagination } from '@/components/shared/Pagination'
 import { EmptyState, FormField, PageHeader } from '@/components/shared/States'
 import { Badge } from '@/components/ui/badge'
@@ -16,6 +15,7 @@ import { Input } from '@/components/ui/input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Switch } from '@/components/ui/switch'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
+import { employeeExportSheets } from '@/domain/employeeExport'
 import { exportWorkbook, readSpreadsheet } from '@/lib/excel'
 import type { ImportResult } from '@/services'
 import { actions, errorMessage } from '@/store/actions'
@@ -147,16 +147,19 @@ function ImportDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (o:
 
   const onFile = async (file: File | undefined) => {
     if (!file) return
+    setBusy(true)
     setError(null)
     setResult(null)
+    setRows(null)
     try {
       const parsed = await readSpreadsheet(file)
       if (!parsed.length) throw new Error('The file has no data rows.')
       setRows(parsed)
       setFileName(file.name)
     } catch (e) {
-      setRows(null)
       setError(`We couldn’t read that file. ${errorMessage(e)}`)
+    } finally {
+      setBusy(false)
     }
   }
 
@@ -176,9 +179,13 @@ function ImportDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (o:
       <DialogContent>
         <DialogHeader>
           <DialogTitle>Import employees</DialogTitle>
-          <DialogDescription>Upload an Excel (.xlsx) or CSV file with the columns Name, Email, Position, Department and Is Leader. Existing emails are updated; new ones are added.</DialogDescription>
+          <DialogDescription>Import the first sheet of an Excel or CSV file. Use the template for column names. Existing emails are updated and new ones are added.</DialogDescription>
         </DialogHeader>
-        <input ref={inputRef} type="file" accept=".xlsx,.xls,.csv" className="sr-only" aria-label="Choose spreadsheet file" onChange={(e) => void onFile(e.target.files?.[0])} />
+        <input ref={inputRef} type="file" accept=".xlsx,.xls,.csv" disabled={busy} className="sr-only" aria-label="Choose spreadsheet file" onChange={(e) => {
+          const file = e.target.files?.[0]
+          e.target.value = ''
+          void onFile(file)
+        }} />
         {result ? (
           <div className="space-y-3">
             <div className="rounded-lg border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-900">
@@ -197,6 +204,7 @@ function ImportDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (o:
         ) : (
           <button
             type="button"
+            disabled={busy}
             onClick={() => inputRef.current?.click()}
             className="flex w-full flex-col items-center gap-2 rounded-xl border border-dashed border-slate-300 px-4 py-8 text-center hover:border-teal-600 hover:bg-teal-50/40"
           >
@@ -231,6 +239,7 @@ function ImportDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (o:
               onClick={async () => {
                 if (!rows) return
                 setBusy(true)
+                setError(null)
                 try {
                   setResult(await actions.importEmployees(rows))
                 } catch (e) {
@@ -252,30 +261,39 @@ function ImportDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (o:
 export function EmployeesPage() {
   const db = useDb()
   const [query, setQuery] = useState('')
-  const [departmentId, setDepartmentId] = useState('all')
   const [role, setRole] = useState('all')
   const [sort, setSort] = useState<{ key: SortKey; dir: 1 | -1 }>({ key: 'name', dir: 1 })
   const [page, setPage] = useState(1)
   const [editing, setEditing] = useState<Employee | null>(null)
   const [dialogOpen, setDialogOpen] = useState(false)
   const [importOpen, setImportOpen] = useState(false)
+  const [exporting, setExporting] = useState(false)
 
-  const deptName = (id: string) => db.departments.find((d) => d.id === id)?.name ?? '—'
+  const downloadExcel = async () => {
+    setExporting(true)
+    try {
+      await exportWorkbook('360-feedback-employees', employeeExportSheets(db))
+    } catch (error) {
+      toast.error(errorMessage(error))
+    } finally {
+      setExporting(false)
+    }
+  }
+
+  const departmentNames = useMemo(() => new Map(db.departments.map(({ id, name }) => [id, name])), [db.departments])
   const rows = useMemo(() => {
     const q = query.trim().toLowerCase()
-    const value = (e: Employee) => (sort.key === 'department' ? deptName(e.departmentId) : sort.key === 'role' ? (e.isLeader ? 'a' : 'b') : e[sort.key])
+    const value = (e: Employee) => (sort.key === 'department' ? departmentNames.get(e.departmentId) ?? '—' : sort.key === 'role' ? (e.isLeader ? 'a' : 'b') : e[sort.key])
     return db.employees
       .filter(
         (e) =>
-          (departmentId === 'all' || e.departmentId === departmentId) &&
           (role === 'all' || (role === 'leader' ? e.isLeader : !e.isLeader)) &&
           (!q || e.name.toLowerCase().includes(q) || e.email.toLowerCase().includes(q) || e.position.toLowerCase().includes(q)),
       )
       .sort((a, b) => value(a).localeCompare(value(b)) * sort.dir || a.name.localeCompare(b.name))
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [db, query, departmentId, role, sort])
+  }, [db.employees, departmentNames, query, role, sort])
 
-  useEffect(() => setPage(1), [query, departmentId, role])
+  useEffect(() => setPage(1), [query, role])
   const pageRows = rows.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE)
 
   const SortHead = ({ label, k }: { label: string; k: SortKey }) => (
@@ -294,6 +312,9 @@ export function EmployeesPage() {
         description={`${db.employees.length} employees · ${db.employees.filter((e) => e.isLeader).length} evaluated leaders · ${db.departments.length} departments`}
         actions={
           <>
+            <Button variant="outline" disabled={exporting} onClick={() => void downloadExcel()}>
+              {exporting ? <Loader2 className="animate-spin" /> : <Download />} Download all employees
+            </Button>
             <Button variant="outline" onClick={() => setImportOpen(true)}>
               <Upload /> Import
             </Button>
@@ -313,7 +334,6 @@ export function EmployeesPage() {
           <Search className="pointer-events-none absolute left-3 top-3 h-4 w-4 text-slate-500" aria-hidden="true" />
           <Input placeholder="Search name, email or position" aria-label="Search employees" className="pl-9" value={query} onChange={(e) => setQuery(e.target.value)} />
         </div>
-        <DepartmentSelect value={departmentId} onChange={setDepartmentId} />
         <Select value={role} onValueChange={setRole}>
           <SelectTrigger className="w-[170px]" aria-label="Role">
             <SelectValue />
@@ -326,8 +346,13 @@ export function EmployeesPage() {
         </Select>
       </div>
 
-      {rows.length === 0 ? (
-        <EmptyState title="No employees match" description="Clear the search or filters, or add a new employee." />
+      {db.employees.length === 0 ? (
+        <EmptyState
+          title="No employees yet"
+          description={db.departments.length ? 'Import an employee spreadsheet or add an employee to get started.' : 'Set up departments before importing or adding employees.'}
+        />
+      ) : rows.length === 0 ? (
+        <EmptyState title="No employees match" description="Clear the search or choose a different role." />
       ) : (
         <Card className="overflow-hidden">
           <Table>
@@ -356,7 +381,7 @@ export function EmployeesPage() {
                     </div>
                   </TableCell>
                   <TableCell className="text-slate-700">{e.position}</TableCell>
-                  <TableCell className="text-slate-700">{deptName(e.departmentId)}</TableCell>
+                  <TableCell className="text-slate-700">{departmentNames.get(e.departmentId) ?? '—'}</TableCell>
                   <TableCell>{e.isLeader ? <Badge>Evaluated leader</Badge> : <Badge variant="outline">Evaluator</Badge>}</TableCell>
                   <TableCell>{e.status === 'active' ? <Badge variant="success">Active</Badge> : <Badge variant="neutral">Inactive</Badge>}</TableCell>
                   <TableCell className="text-right">

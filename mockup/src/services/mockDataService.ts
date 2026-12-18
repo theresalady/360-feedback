@@ -1,6 +1,9 @@
 import { createSeedDatabase, SCHEMA_VERSION } from '@/data/seed'
+import { buildIndividualReport, getAssessmentCycle } from '@/domain/analytics'
 import { delay, uid } from '@/lib/utils'
 import type { Answers, Assignment, Database, Employee, ID } from '@/types'
+import { UNASSIGNED_DEPARTMENT } from './assignmentImport'
+import { isEmployeeEmail, normaliseEmail, prepareEmployeeImport } from './employeeImport'
 import type { AssignResult, DataService, EmployeeInput, ImportResult } from './types'
 
 /**
@@ -13,7 +16,10 @@ import type { AssignResult, DataService, EmployeeInput, ImportResult } from './t
  * Demo-only HR Admin account. A password checked in the browser is NOT
  * security — in production this is replaced by Supabase Auth.
  */
-export const DEMO_ADMIN = { email: 'hr.admin@arunika.example', password: 'feedback360' }
+export const DEMO_ADMIN = { email: 'demo@mail.com', password: 'feedback360' }
+
+export const isDemoEmail = (email: string) =>
+  [DEMO_ADMIN.email, 'hr.admin@arunika.example'].includes(normaliseEmail(email))
 
 const STORAGE_KEY = 'feedback360:demo-db'
 const LATENCY = 180
@@ -37,9 +43,6 @@ function persist(db: Database) {
   }
 }
 
-const normaliseEmail = (email: string) => email.trim().toLowerCase()
-const truthy = (v: unknown) => ['true', 'yes', 'y', '1', 'ya'].includes(String(v ?? '').trim().toLowerCase())
-
 export function createMockDataService(): DataService {
   let db: Database | null = null
 
@@ -58,7 +61,55 @@ export function createMockDataService(): DataService {
     return commit({ ...state, assignments: state.assignments.map((a) => (a.id === id ? fn(a) : a)) })
   }
 
+  const assign = (state: Database, pairs: Array<Pick<Assignment, 'evaluatorId' | 'evaluateeId'>>) => {
+    let cycle = getAssessmentCycle(state.periods)
+    if (cycle && cycle.status !== 'active') throw new Error('Assessments are closed.')
+    const ids = new Set(state.employees.map((e) => e.id))
+    const valid = pairs.filter(({ evaluatorId, evaluateeId }) =>
+      evaluatorId !== evaluateeId && ids.has(evaluatorId) && ids.has(evaluateeId))
+    const result: AssignResult = { created: 0, duplicates: 0, invalid: pairs.length - valid.length }
+    if (!valid.length) return { db: state, result }
+
+    if (!cycle) {
+      const questionnaire = state.questionnaireVersions.find((version) => version.status === 'published')
+      if (!questionnaire) throw new Error('The assessment questionnaire is unavailable.')
+      const today = new Date().toISOString().slice(0, 10)
+      cycle = {
+        id: uid('per'), name: '360 Feedback', startDate: today, deadline: today,
+        status: 'active', questionnaireVersionId: questionnaire.id,
+      }
+    }
+    const periodId = cycle.id
+    const existing = new Set(state.assignments.filter((a) => a.periodId === periodId).map((a) => `${a.evaluatorId}|${a.evaluateeId}`))
+    const created: Assignment[] = []
+    for (const { evaluatorId, evaluateeId } of valid) {
+      const key = `${evaluatorId}|${evaluateeId}`
+      if (existing.has(key)) {
+        result.duplicates += 1
+      } else {
+        existing.add(key)
+        result.created += 1
+        created.push({
+          id: uid('asg'), periodId, evaluatorId, evaluateeId, status: 'not_started', answers: {},
+          startedAt: null, updatedAt: null, submittedAt: null, reopenedAt: null,
+        })
+      }
+    }
+    return {
+      db: { ...state, periods: state.periods.length ? state.periods : [cycle], assignments: [...state.assignments, ...created] },
+      result,
+    }
+  }
+
   return {
+    async loadDashboardRatings() {
+      return undefined
+    },
+
+    async loadIndividualReport(leaderId, periodId) {
+      return buildIndividualReport(current(), leaderId, periodId)
+    },
+
     async load() {
       await delay(450)
       return current()
@@ -82,8 +133,10 @@ export function createMockDataService(): DataService {
 
     async adminSignIn(email, password) {
       await delay(500)
-      return normaliseEmail(email) === DEMO_ADMIN.email && password === DEMO_ADMIN.password
+      return isDemoEmail(email) && password === DEMO_ADMIN.password
     },
+
+    async signOut() {},
 
     async saveDraft(assignmentId, answers: Answers) {
       await delay(LATENCY)
@@ -141,35 +194,21 @@ export function createMockDataService(): DataService {
       await delay(LATENCY + 300)
       const state = current()
       const employees = [...state.employees]
-      const result: ImportResult = { created: 0, updated: 0, skipped: [] }
-      const get = (row: Record<string, unknown>, ...keys: string[]) => {
-        const entry = Object.entries(row).find(([k]) => keys.includes(k.trim().toLowerCase().replace(/[\s_-]+/g, '')))
-        return String(entry?.[1] ?? '').trim()
-      }
-      rows.forEach((row, i) => {
-        const name = get(row, 'name', 'nama', 'fullname')
-        const email = normaliseEmail(get(row, 'email', 'emailaddress'))
-        const position = get(row, 'position', 'jabatan', 'title')
-        const deptName = get(row, 'department', 'departemen', 'dept')
-        const dept = state.departments.find((d) => d.name.toLowerCase() === deptName.toLowerCase())
-        const rowNo = i + 2 // header is row 1
-        if (!name || !email) return result.skipped.push({ row: rowNo, reason: 'Name and email are required' })
-        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return result.skipped.push({ row: rowNo, reason: `Invalid email “${email}”` })
-        if (!dept) return result.skipped.push({ row: rowNo, reason: `Unknown department “${deptName || '—'}”` })
-        const isLeader = truthy(get(row, 'isleader', 'leader', 'evaluated'))
+      const validated = prepareEmployeeImport(rows, state.departments)
+      const result: ImportResult = { created: 0, updated: 0, skipped: validated.skipped }
+      for (const { name, email, position, departmentId, isLeader } of validated.employees) {
         const idx = employees.findIndex((e) => e.email.toLowerCase() === email)
         if (idx >= 0) {
-          employees[idx] = { ...employees[idx], name, position: position || employees[idx].position, departmentId: dept.id, isLeader }
+          employees[idx] = { ...employees[idx], name, position: position || employees[idx].position, departmentId, isLeader }
           result.updated += 1
         } else {
           employees.push({
-            id: uid('emp'), name, email, position: position || 'Staff', departmentId: dept.id, isLeader,
+            id: uid('emp'), name, email, position: position || 'Staff', departmentId, isLeader,
             managerId: null, status: 'active', joinDate: new Date().toISOString().slice(0, 10),
           })
           result.created += 1
         }
-        return undefined
-      })
+      }
       return { db: commit({ ...state, employees }), result }
     },
 
@@ -212,29 +251,44 @@ export function createMockDataService(): DataService {
       })
     },
 
-    async createAssignments(periodId, pairs) {
+    async createAssignments(pairs) {
+      await delay(LATENCY + 150)
+      const { db: next, result } = assign(current(), pairs)
+      return { db: commit(next), result }
+    },
+
+    async importFeedbackMapping({ newEmployees, assignments }) {
       await delay(LATENCY + 150)
       const state = current()
-      const existing = new Set(state.assignments.filter((a) => a.periodId === periodId).map((a) => `${a.evaluatorId}|${a.evaluateeId}`))
-      const ids = new Set(state.employees.map((e) => e.id))
-      const result: AssignResult = { created: 0, duplicates: 0, invalid: 0 }
-      const created: Assignment[] = []
-      for (const { evaluatorId, evaluateeId } of pairs) {
-        const key = `${evaluatorId}|${evaluateeId}`
-        if (!ids.has(evaluatorId) || !ids.has(evaluateeId) || evaluatorId === evaluateeId) {
-          result.invalid += 1
-        } else if (existing.has(key)) {
-          result.duplicates += 1
-        } else {
-          existing.add(key)
-          result.created += 1
-          created.push({
-            id: uid('asg'), periodId, evaluatorId, evaluateeId, status: 'not_started', answers: {},
-            startedAt: null, updatedAt: null, submittedAt: null, reopenedAt: null,
-          })
+      const byEmail = new Map(state.employees.map((employee) => [normaliseEmail(employee.email), employee]))
+      const added: Employee[] = []
+      const existingDepartment = state.departments.find(({ name }) => name === UNASSIGNED_DEPARTMENT)
+      const department = existingDepartment ?? { id: uid('dep'), name: UNASSIGNED_DEPARTMENT }
+      for (const { name, email } of newEmployees) {
+        const key = normaliseEmail(email)
+        if (!isEmployeeEmail(key) || Array.from(name.trim()).length < 2) {
+          throw new Error('Each new employee needs a name and a valid email.')
         }
+        if (byEmail.has(key)) continue
+        const employee: Employee = {
+          id: uid('emp'), name: name.trim(), email: key, position: 'Unspecified', departmentId: department.id,
+          isLeader: true, status: 'active', managerId: null, joinDate: null,
+        }
+        byEmail.set(key, employee)
+        added.push(employee)
       }
-      return { db: commit({ ...state, assignments: [...state.assignments, ...created] }), result }
+      const activeId = (email: string) => {
+        const employee = byEmail.get(normaliseEmail(email))
+        return employee?.status === 'active' ? employee.id : ''
+      }
+      const { db: next, result } = assign({
+        ...state,
+        departments: added.length && !existingDepartment ? [...state.departments, department] : state.departments,
+        employees: [...state.employees, ...added],
+      }, assignments.map(({ evaluatorEmail, evaluateeEmail }) => ({
+        evaluatorId: activeId(evaluatorEmail), evaluateeId: activeId(evaluateeEmail),
+      })))
+      return { db: commit(next), result: { ...result, employeesCreated: added.length } }
     },
 
     async removeAssignment(assignmentId) {

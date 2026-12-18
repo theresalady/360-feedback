@@ -1,5 +1,4 @@
-import { useState } from 'react'
-import { Download, EyeOff, FileSpreadsheet, Lock, ShieldAlert } from 'lucide-react'
+import { Download, EyeOff, FileSpreadsheet } from 'lucide-react'
 import { toast } from 'sonner'
 import { CompetencyBars } from '@/components/charts/CompetencyBars'
 import { CompetencyRadar } from '@/components/charts/CompetencyRadar'
@@ -11,10 +10,10 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
-import { formatPercent, formatScore, isSubmitted, type IndividualReport as Report } from '@/domain/analytics'
+import { formatPercent, formatScore, type IndividualReport as Report } from '@/domain/analytics'
 import { SERIES } from '@/lib/chartTheme'
 import { exportCsv, exportWorkbook, type SheetRow } from '@/lib/excel'
-import { cn, formatDateTime } from '@/lib/utils'
+import { cn } from '@/lib/utils'
 import { errorMessage } from '@/store/actions'
 import { useDb } from '@/store/appStore'
 
@@ -60,13 +59,10 @@ function Comments({ title, items, featured = false }: { title: string; items: st
 /** One person's results: average scores from their evaluators and the written feedback. */
 export function IndividualReport({ report }: { report: Report }) {
   const db = useDb()
-  const [showRaw, setShowRaw] = useState(false)
-  const isAdmin = db.settings.adminRole === 'hr_admin'
-  const { leader, period, stats, orgStats } = report
+  const { leader, stats, orgStats } = report
   const department = db.departments.find((d) => d.id === leader.departmentId)?.name
   const vsOrg = report.overall !== null && report.orgOverall !== null ? report.overall - report.orgOverall : null
   const fileBase = `360-feedback-${leader.name.replace(/\s+/g, '-').toLowerCase()}`
-  const raw = db.assignments.filter((a) => a.periodId === period.id && a.evaluateeId === leader.id && isSubmitted(a))
   const [strengths, ...otherComments] = report.comments
 
   const doExport = async (kind: 'xlsx' | 'csv') => {
@@ -226,50 +222,6 @@ export function IndividualReport({ report }: { report: Report }) {
             </Table>
           </Card>
 
-          <Card>
-            <CardHeader className="flex-row flex-wrap items-center justify-between gap-3">
-              <CardTitle className="flex items-center gap-2">
-                <ShieldAlert className="h-4 w-4 text-amber-700" aria-hidden="true" /> Raw responses (HR Admin only)
-              </CardTitle>
-              {isAdmin ? (
-                <Button variant="outline" size="sm" onClick={() => setShowRaw((s) => !s)} aria-expanded={showRaw}>
-                  {showRaw ? 'Hide' : 'Show'}
-                </Button>
-              ) : (
-                <Badge variant="neutral">
-                  <Lock className="h-3.5 w-3.5" /> No access
-                </Badge>
-              )}
-            </CardHeader>
-            {isAdmin && showRaw && (
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Respondent</TableHead>
-                    <TableHead>Submitted</TableHead>
-                    {stats.map((s) => (
-                      <TableHead key={s.questionId} className="text-center">
-                        {s.shortTitle}
-                      </TableHead>
-                    ))}
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {raw.map((a) => (
-                    <TableRow key={a.id}>
-                      <TableCell className="whitespace-nowrap font-medium text-slate-900">{db.employees.find((e) => e.id === a.evaluatorId)?.name ?? '—'}</TableCell>
-                      <TableCell className="whitespace-nowrap text-slate-700">{formatDateTime(a.submittedAt)}</TableCell>
-                      {stats.map((s) => (
-                        <TableCell key={s.questionId} className="tabular text-center text-slate-900">
-                          {typeof a.answers[s.questionId] === 'number' ? (a.answers[s.questionId] as number) : '—'}
-                        </TableCell>
-                      ))}
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            )}
-          </Card>
         </>
       )}
     </div>

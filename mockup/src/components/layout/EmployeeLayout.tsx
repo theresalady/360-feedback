@@ -1,14 +1,19 @@
 import { LogOut } from 'lucide-react'
+import { useState } from 'react'
 import { Link, Navigate, Outlet, useNavigate } from 'react-router-dom'
+import { toast } from 'sonner'
 import { EmployeeAvatar } from '@/components/shared/EmployeeAvatar'
 import { Logo } from '@/components/shared/Logo'
 import { Button } from '@/components/ui/button'
+import { dataSource } from '@/services'
+import { errorMessage } from '@/store/actions'
 import { appStore, useAppState } from '@/store/appStore'
 import { PortalSwitcher } from './PortalSwitcher'
 
 export function EmployeeLayout() {
   const { db, sessionEmployeeId } = useAppState()
   const navigate = useNavigate()
+  const [signingOut, setSigningOut] = useState(false)
   const employee = db?.employees.find((e) => e.id === sessionEmployeeId) ?? null
   if (!employee) return <Navigate to="/login" replace />
 
@@ -25,7 +30,7 @@ export function EmployeeLayout() {
             </span>
           </Link>
           <div className="flex items-center gap-2 sm:gap-4">
-            <PortalSwitcher />
+            {dataSource === 'mock' && <PortalSwitcher />}
             {employee && (
               <div className="flex items-center gap-2 border-l pl-2 sm:pl-4">
                 <EmployeeAvatar name={employee.name} size="sm" />
@@ -34,9 +39,17 @@ export function EmployeeLayout() {
                   variant="ghost"
                   size="icon"
                   aria-label="Sign out"
-                  onClick={() => {
-                    appStore.signOut()
-                    navigate('/login')
+                  disabled={signingOut}
+                  onClick={async () => {
+                    setSigningOut(true)
+                    try {
+                      await appStore.signOut()
+                      navigate('/login')
+                    } catch (error) {
+                      toast.error(errorMessage(error))
+                    } finally {
+                      setSigningOut(false)
+                    }
                   }}
                 >
                   <LogOut />

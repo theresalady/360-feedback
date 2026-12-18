@@ -30,11 +30,12 @@ export async function exportCsv(filename: string, rows: SheetRow[]) {
   URL.revokeObjectURL(url)
 }
 
-/** Reads the first sheet of an .xlsx/.xls/.csv file into row objects. */
-export async function readSpreadsheet(file: File): Promise<Array<Record<string, unknown>>> {
+/** Reads the preferred sheet when present, or the first sheet otherwise. */
+export async function readSpreadsheet(file: File, preferredSheet?: string): Promise<Array<Record<string, unknown>>> {
   const XLSX = await import('xlsx')
   const wb = XLSX.read(await file.arrayBuffer(), { type: 'array' })
-  const first = wb.Sheets[wb.SheetNames[0]]
-  if (!first) return []
-  return XLSX.utils.sheet_to_json<Record<string, unknown>>(first, { defval: '' })
+  const sheetName = wb.SheetNames.find((name) => name === preferredSheet) ?? wb.SheetNames[0]
+  const sheet = wb.Sheets[sheetName]
+  if (!sheet) return []
+  return XLSX.utils.sheet_to_json<Record<string, unknown>>(sheet, { defval: '' })
 }

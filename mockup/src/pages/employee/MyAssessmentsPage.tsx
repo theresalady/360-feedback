@@ -1,4 +1,4 @@
-import { ArrowRight, CalendarClock, CalendarOff, ClipboardCheck } from 'lucide-react'
+import { ArrowRight, ClipboardCheck } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { EmployeeAvatar } from '@/components/shared/EmployeeAvatar'
 import { EmptyState } from '@/components/shared/States'
@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { Progress } from '@/components/ui/progress'
 import { answerProgress, completionStats, formatPercent, getVersionForPeriod } from '@/domain/analytics'
-import { cn, daysUntil, formatDate } from '@/lib/utils'
+import { formatDate } from '@/lib/utils'
 import type { AssignmentStatus } from '@/types'
 import { useEmployeeSession } from './useEmployeeSession'
 
@@ -23,11 +23,10 @@ export function MyAssessmentsPage() {
   if (!employee) return null
 
   if (!period)
-    return <EmptyState icon={CalendarOff} title="No active assessment period" description="There is nothing to complete right now. You’ll be notified when the next 360° cycle opens." />
+    return <EmptyState icon={ClipboardCheck} title="No assessments available" description="Check here when HR assigns your assessments." />
 
   const completion = completionStats(assignments)
   const version = getVersionForPeriod(db, period.id)
-  const days = daysUntil(period.deadline)
   const firstName = employee.name.split(' ')[0]
   const sorted = [...assignments].sort((a, b) => ORDER[a.status] - ORDER[b.status])
 
@@ -37,7 +36,7 @@ export function MyAssessmentsPage() {
         <h1 className="text-2xl font-semibold tracking-tight text-slate-900">Selamat datang, {firstName}</h1>
         <p className="text-sm text-slate-600">
           {completion.total === 0
-            ? 'You have not been assigned any assessments in this period.'
+            ? 'You have no assessments assigned yet.'
             : completion.completed === completion.total
               ? 'You have submitted all of your assessments. Thank you.'
               : `You have ${completion.total - completion.completed} assessment${completion.total - completion.completed === 1 ? '' : 's'} left to submit.`}
@@ -46,30 +45,12 @@ export function MyAssessmentsPage() {
 
       <Card>
         <CardContent className="grid gap-6 p-5 sm:grid-cols-[1.2fr_1fr] sm:p-6">
-          <div className="space-y-4">
-            <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm">
-              <div>
-                <p className="text-xs text-muted-foreground">Active period</p>
-                <p className="font-semibold text-slate-900">{period.name}</p>
-              </div>
-              <div>
-                <p className="text-xs text-muted-foreground">Deadline</p>
-                <p className="flex items-center gap-1.5 font-semibold text-slate-900">
-                  <CalendarClock className="h-4 w-4 text-slate-600" aria-hidden="true" />
-                  {formatDate(period.deadline)}
-                  <span className={cn('font-normal', days < 0 ? 'text-red-700' : days <= 7 ? 'text-amber-800' : 'text-slate-600')}>
-                    · {days < 0 ? `${Math.abs(days)} days overdue` : days === 0 ? 'due today' : `${days} days left`}
-                  </span>
-                </p>
-              </div>
+          <div className="space-y-2">
+            <div className="flex items-baseline justify-between">
+              <span className="text-sm font-medium text-slate-800">Your completion</span>
+              <span className="tabular text-2xl font-semibold tracking-tight text-slate-900">{formatPercent(completion.rate ?? 0)}</span>
             </div>
-            <div className="space-y-2">
-              <div className="flex items-baseline justify-between">
-                <span className="text-sm font-medium text-slate-800">Your completion</span>
-                <span className="tabular text-2xl font-semibold tracking-tight text-slate-900">{formatPercent(completion.rate ?? 0)}</span>
-              </div>
-              <Progress value={(completion.rate ?? 0) * 100} label="Your completion" />
-            </div>
+            <Progress value={(completion.rate ?? 0) * 100} label="Your completion" />
           </div>
           <dl className="grid grid-cols-3 gap-3 sm:border-l sm:pl-6">
             {[
@@ -91,7 +72,7 @@ export function MyAssessmentsPage() {
           People you are evaluating
         </h2>
         {sorted.length === 0 ? (
-          <EmptyState icon={ClipboardCheck} title="No one to evaluate" description="HR hasn’t assigned anyone to you for this period. If you think this is a mistake, contact your HR Business Partner." />
+          <EmptyState icon={ClipboardCheck} title="No one to evaluate" description="HR hasn’t assigned anyone to you yet." />
         ) : (
           <ul className="space-y-3">
             {sorted.map((a) => {

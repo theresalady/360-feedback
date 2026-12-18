@@ -13,11 +13,19 @@ import { MyAssessmentsPage } from '@/pages/employee/MyAssessmentsPage'
 import { AssessmentFormPage } from '@/pages/employee/AssessmentFormPage'
 import { SubmissionConfirmationPage } from '@/pages/employee/SubmissionConfirmationPage'
 import { DashboardPage } from '@/pages/admin/DashboardPage'
-import { EmployeesPage } from '@/pages/admin/EmployeesPage'
 import { QuestionnairePage } from '@/pages/admin/QuestionnairePage'
 import { AssignmentsPage } from '@/pages/admin/AssignmentsPage'
 import { MonitoringPage } from '@/pages/admin/MonitoringPage'
 import { ResultsPage } from '@/pages/admin/ResultsPage'
+import { defaultDataSource } from '@/services'
+
+const isDemo = defaultDataSource === 'mock'
+
+function SupabaseHome() {
+  const { adminSignedIn, sessionEmployeeId } = useAppState()
+  if (adminSignedIn) return <Navigate to="/admin" replace />
+  return <Navigate to={sessionEmployeeId ? '/employee/assessments' : '/login'} replace />
+}
 
 /** Loads the dataset once and shows loading / error states until it is ready. */
 function DataGate() {
@@ -46,7 +54,7 @@ export default function App() {
       <HashRouter>
         <Routes>
           <Route element={<DataGate />}>
-            <Route path="/" element={<LandingPage />} />
+            <Route path="/" element={isDemo ? <LandingPage /> : <SupabaseHome />} />
             <Route path="/login" element={<LoginPage />} />
             <Route path="/employee" element={<EmployeeLayout />}>
               <Route index element={<Navigate to="assessments" replace />} />
@@ -56,9 +64,8 @@ export default function App() {
             </Route>
             <Route path="/admin" element={<AdminLayout />}>
               <Route index element={<DashboardPage />} />
-              <Route path="employees" element={<EmployeesPage />} />
-              <Route path="questionnaire" element={<QuestionnairePage />} />
               <Route path="assignments" element={<AssignmentsPage />} />
+              <Route path="questionnaire" element={<QuestionnairePage />} />
               <Route path="monitoring" element={<MonitoringPage />} />
               <Route path="results" element={<ResultsPage />} />
               <Route path="results/:leaderId" element={<ResultsPage />} />

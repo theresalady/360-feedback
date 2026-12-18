@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import { ArrowDown, ArrowUp, Eye, History, Loader2, Plus, RotateCcw, Send, Trash2 } from 'lucide-react'
 import { toast } from 'sonner'
 import { QuestionCard } from '@/components/questionnaire/QuestionCard'
-import { FormField, PageHeader } from '@/components/shared/States'
+import { EmptyState, FormField, PageHeader } from '@/components/shared/States'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
@@ -34,6 +34,12 @@ function Preview({ version }: { version: Pick<QuestionnaireVersion, 'questions' 
 export function QuestionnairePage() {
   const db = useDb()
   const current = getCurrentVersion(db)
+  if (!current) return <EmptyState title="No questionnaire available" description="The assessment questionnaire has not been configured." />
+  return <QuestionnaireEditor current={current} />
+}
+
+function QuestionnaireEditor({ current }: { current: QuestionnaireVersion }) {
+  const db = useDb()
   const [title, setTitle] = useState(current.title)
   const [questions, setQuestions] = useState<Question[]>(current.questions)
   const [baseId, setBaseId] = useState(current.id)
@@ -65,7 +71,7 @@ export function QuestionnairePage() {
     setBusy(true)
     try {
       await actions.publishQuestionnaire({ title, questions: questions.map((q) => ({ ...q, title: q.title.trim(), description: q.description.trim(), behavioralExamples: q.behavioralExamples.map((b) => b.trim()).filter(Boolean) })), changeNote: note })
-      toast.success('New questionnaire version published', { description: 'It applies once no responses exist for the period; existing responses keep their version.' })
+      toast.success('New questionnaire version published', { description: 'Assessments that have already started keep their existing questionnaire version.' })
       setPublishOpen(false)
       setNote('')
     } catch (e) {
@@ -227,7 +233,7 @@ export function QuestionnairePage() {
           <DialogHeader>
             <DialogTitle>Publish a new version?</DialogTitle>
             <DialogDescription>
-              v{current.version} is archived and kept for history. Periods that already have a version — including the active one — keep it, so their results stay comparable.
+              The current version is archived. Assessments that have already started keep their existing questionnaire version.
             </DialogDescription>
           </DialogHeader>
           <FormField label="What changed? (optional)" htmlFor="q-note">

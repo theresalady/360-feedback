@@ -2,7 +2,6 @@ import { ArrowRight, ShieldCheck, UserRound } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { Logo } from '@/components/shared/Logo'
 import { completionStats, formatPercent, getActivePeriod } from '@/domain/analytics'
-import { formatDate } from '@/lib/utils'
 import { useDb } from '@/store/appStore'
 
 export function LandingPage() {
@@ -32,10 +31,10 @@ export function LandingPage() {
       <p className="mt-3 max-w-xl text-base text-slate-600">
         {period ? (
           <>
-            <span className="font-medium text-slate-800">{period.name}</span> is open until {formatDate(period.deadline)} — {completion.completed} of {completion.total} assessments submitted ({formatPercent(completion.rate)}).
+            {completion.completed} of {completion.total} assessments submitted ({formatPercent(completion.rate)}).
           </>
         ) : (
-          'No assessment period is active right now.'
+          'No assessments are available right now.'
         )}
       </p>
       <div className="mt-8 grid gap-4 sm:grid-cols-2">

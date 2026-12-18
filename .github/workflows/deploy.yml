@@ -21,17 +21,27 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
           cache: npm
+          cache-dependency-path: mockup/package-lock.json
       - run: npm ci
-      - run: npm run build
+        working-directory: mockup
+      - working-directory: mockup
+        run: |
+          if [[ -z "$VITE_SUPABASE_URL" || -z "$VITE_SUPABASE_PUBLISHABLE_KEY" ]]; then
+            echo "::error::Set VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE_KEY in Actions variables."
+            exit 1
+          fi
+          npm run build
         env:
           VITE_BASE_PATH: /${{ github.event.repository.name }}/
-          VITE_DATA_SOURCE: mock
+          VITE_DATA_SOURCE: supabase
+          VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_PUBLISHABLE_KEY: ${{ vars.VITE_SUPABASE_PUBLISHABLE_KEY }}
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: dist
+          path: mockup/dist
 
   deploy:
     needs: build

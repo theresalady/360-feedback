@@ -1,5 +1,5 @@
 import { dataService } from '@/services'
-import type { AssignResult, EmployeeInput, ImportResult, PeriodInput } from '@/services'
+import type { AssignResult, EmployeeInput, FeedbackMappingInput, ImportResult, PeriodInput } from '@/services'
 import type { Answers, AppSettings, ID, Question } from '@/types'
 import { appStore } from './appStore'
 
@@ -28,8 +28,13 @@ export const actions = {
   async publishQuestionnaire(input: { title: string; questions: Question[]; changeNote: string }) {
     appStore.setDb(await dataService.publishQuestionnaire(input))
   },
-  async createAssignments(periodId: ID, pairs: Array<{ evaluatorId: ID; evaluateeId: ID }>): Promise<AssignResult> {
-    const { db, result } = await dataService.createAssignments(periodId, pairs)
+  async createAssignments(pairs: Array<{ evaluatorId: ID; evaluateeId: ID }>): Promise<AssignResult> {
+    const { db, result } = await dataService.createAssignments(pairs)
+    appStore.setDb(db)
+    return result
+  },
+  async importFeedbackMapping(input: FeedbackMappingInput) {
+    const { db, result } = await dataService.importFeedbackMapping(input)
     appStore.setDb(db)
     return result
   },

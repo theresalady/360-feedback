@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { ArrowLeft, CheckCircle2, ClipboardList, Loader2, Lock, PencilLine, Save, Send } from 'lucide-react'
+import { ArrowLeft, CheckCircle2, ClipboardList, Loader2, Lock, PencilLine, Save, Send, ShieldCheck } from 'lucide-react'
 import { Controller, useForm, useWatch } from 'react-hook-form'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { toast } from 'sonner'
@@ -72,7 +72,7 @@ export function AssessmentFormPage() {
       const answers = cleanAnswers(getValues())
       await actions.saveDraft(assignment.id, answers)
       reset(answers)
-      toast.success('Draft saved', { description: 'You can come back and finish it any time before the deadline.' })
+      toast.success('Draft saved', { description: 'You can return to finish the assessment later.' })
     } catch (e) {
       toast.error(errorMessage(e))
     } finally {
@@ -134,6 +134,16 @@ export function AssessmentFormPage() {
         </div>
       </div>
 
+      {!locked && (
+        <aside className="flex items-start gap-3 rounded-xl border border-teal-200 bg-teal-50 p-4 text-sm text-teal-950">
+          <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0" aria-hidden="true" />
+          <div>
+            <p className="font-semibold">Your feedback is reported anonymously</p>
+            <p className="mt-1">Reports show combined ratings and comments without your name or email. Please leave out names and details that could identify you in written feedback.</p>
+          </div>
+        </aside>
+      )}
+
       {submitted && (
         <div className="flex items-start gap-3 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-900">
           <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0" aria-hidden="true" />
@@ -146,7 +156,7 @@ export function AssessmentFormPage() {
         <div className="flex items-start gap-3 rounded-xl border border-slate-300 bg-slate-100 p-4 text-sm text-slate-800">
           <Lock className="mt-0.5 h-5 w-5 shrink-0" aria-hidden="true" />
           <p>
-            <span className="font-semibold">This assessment period is closed.</span> Answers can no longer be changed.
+            <span className="font-semibold">Assessments are closed.</span> Answers can no longer be changed.
           </p>
         </div>
       )}

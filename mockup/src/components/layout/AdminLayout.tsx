@@ -1,14 +1,17 @@
 import { useState } from 'react'
 import {
-  BarChart3, ClipboardCheck, ClipboardList, LayoutDashboard, LogOut, Menu, PanelLeftClose, PanelLeftOpen, Settings2, Users, Waypoints, type LucideIcon,
+  BarChart3, ClipboardCheck, ClipboardList, LayoutDashboard, LogOut, Menu, PanelLeftClose, PanelLeftOpen, Settings2, Waypoints, type LucideIcon,
 } from 'lucide-react'
 import { Link, NavLink, Navigate, Outlet, useNavigate } from 'react-router-dom'
+import { toast } from 'sonner'
 import { Logo } from '@/components/shared/Logo'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { cn } from '@/lib/utils'
+import { dataSource } from '@/services'
+import { errorMessage } from '@/store/actions'
 import { appStore, useAppState, useDb } from '@/store/appStore'
 import { AdminSettingsDialog } from './AdminSettingsDialog'
 import { PortalSwitcher } from './PortalSwitcher'
@@ -31,11 +34,12 @@ const NAV: Array<{ group: string; items: Array<{ to: string; label: string; icon
   {
     group: 'Master data',
     items: [
-      { to: '/admin/employees', label: 'Employees', icon: Users },
       { to: '/admin/questionnaire', label: 'Questionnaire', icon: ClipboardList },
     ],
   },
 ]
+
+const navigation = NAV
 
 const COLLAPSE_KEY = 'feedback360:sidebar-collapsed'
 const readCollapsed = () => {
@@ -49,7 +53,7 @@ const readCollapsed = () => {
 function SidebarNav({ collapsed, onNavigate }: { collapsed: boolean; onNavigate?: () => void }) {
   return (
     <nav aria-label="Admin" className="flex flex-1 flex-col gap-5 overflow-y-auto px-3 py-4">
-      {NAV.map((section) => (
+      {navigation.map((section) => (
         <div key={section.group} className="space-y-1">
           {collapsed ? (
             <div className="mx-2 mb-2 border-t" />
@@ -92,12 +96,14 @@ function SidebarNav({ collapsed, onNavigate }: { collapsed: boolean; onNavigate?
 }
 
 export function AdminLayout() {
+  const isDemo = dataSource === 'mock'
   const db = useDb()
   const { adminSignedIn } = useAppState()
   const navigate = useNavigate()
   const [collapsed, setCollapsed] = useState(readCollapsed)
   const [mobileOpen, setMobileOpen] = useState(false)
   const [settingsOpen, setSettingsOpen] = useState(false)
+  const [signingOut, setSigningOut] = useState(false)
 
   const toggle = () => {
     setCollapsed((c) => {
@@ -154,17 +160,29 @@ export function AdminLayout() {
             </Badge>
           </div>
           <div className="flex items-center gap-2">
-            <PortalSwitcher />
-            <Button variant="outline" size="icon" onClick={() => setSettingsOpen(true)} aria-label="Demo and privacy settings">
-              <Settings2 />
-            </Button>
+            {isDemo && (
+              <>
+                <PortalSwitcher />
+                <Button variant="outline" size="icon" onClick={() => setSettingsOpen(true)} aria-label="Demo and privacy settings">
+                  <Settings2 />
+                </Button>
+              </>
+            )}
             <Button
               variant="ghost"
               size="icon"
               aria-label="Sign out"
-              onClick={() => {
-                appStore.adminSignOut()
-                navigate('/login?role=admin')
+              disabled={signingOut}
+              onClick={async () => {
+                setSigningOut(true)
+                try {
+                  await appStore.adminSignOut()
+                  navigate('/login?role=admin')
+                } catch (error) {
+                  toast.error(errorMessage(error))
+                } finally {
+                  setSigningOut(false)
+                }
               }}
             >
               <LogOut />
@@ -175,7 +193,7 @@ export function AdminLayout() {
           <Outlet />
         </main>
       </div>
-      <AdminSettingsDialog open={settingsOpen} onOpenChange={setSettingsOpen} />
+      {isDemo && <AdminSettingsDialog open={settingsOpen} onOpenChange={setSettingsOpen} />}
     </div>
   )
 }

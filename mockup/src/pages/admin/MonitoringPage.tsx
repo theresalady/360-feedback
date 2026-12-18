@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { Download, RotateCcw, Search } from 'lucide-react'
 import { toast } from 'sonner'
 import { ConfirmDialog } from '@/components/shared/ConfirmDialog'
-import { DepartmentSelect, PeriodSelect } from '@/components/shared/Filters'
+import { DepartmentSelect } from '@/components/shared/Filters'
 import { Pagination } from '@/components/shared/Pagination'
 import { EmptyState, PageHeader } from '@/components/shared/States'
 import { ASSIGNMENT_STATUS_LABEL, AssignmentStatusBadge } from '@/components/shared/StatusBadge'
@@ -12,8 +12,7 @@ import { Input } from '@/components/ui/input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
-import { completionStats, formatPercent } from '@/domain/analytics'
-import { usePeriodParam } from '@/hooks/usePeriodParam'
+import { completionStats, formatPercent, getAssessmentCycle } from '@/domain/analytics'
 import { exportWorkbook } from '@/lib/excel'
 import { formatDateTime } from '@/lib/utils'
 import { actions, errorMessage } from '@/store/actions'
@@ -24,7 +23,8 @@ const PAGE_SIZE = 12
 
 export function MonitoringPage() {
   const db = useDb()
-  const { period, periodId, setPeriodId } = usePeriodParam()
+  const period = getAssessmentCycle(db.periods)
+  const periodId = period?.id
   const [departmentId, setDepartmentId] = useState('all')
   const [leaderId, setLeaderId] = useState('all')
   const [status, setStatus] = useState('all')
@@ -94,7 +94,6 @@ export function MonitoringPage() {
         description="Track every assignment, see when it was completed and reopen a submitted assessment when a correction is needed."
         actions={
           <>
-            <PeriodSelect value={periodId} onChange={setPeriodId} />
             <Button variant="outline" onClick={doExport}>
               <Download /> Export
             </Button>
@@ -139,7 +138,7 @@ export function MonitoringPage() {
       </p>
 
       {rows.length === 0 ? (
-        <EmptyState title="No assignments match these filters" description="Adjust the filters, or create assignments for this period." />
+        <EmptyState title="No assignments match these filters" description="Adjust the filters, or create assignments." />
       ) : (
         <Card className="overflow-hidden">
           <Table>

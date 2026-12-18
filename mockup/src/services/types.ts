@@ -1,3 +1,5 @@
+import type { IndividualReport } from '@/domain/analytics'
+import type { DashboardRatings } from '@/domain/dashboard'
 import type { Answers, AppSettings, AssessmentPeriod, Database, Employee, ID, Question } from '@/types'
 
 export interface EmployeeInput {
@@ -31,6 +33,15 @@ export interface AssignResult {
   invalid: number
 }
 
+export interface FeedbackMappingInput {
+  newEmployees: Array<Pick<Employee, 'name' | 'email'>>
+  assignments: Array<{ evaluatorEmail: string; evaluateeEmail: string }>
+}
+
+export interface FeedbackMappingResult extends AssignResult {
+  employeesCreated: number
+}
+
 export interface MutationResult<T = undefined> {
   db: Database
   result: T
@@ -43,12 +54,16 @@ export interface MutationResult<T = undefined> {
 export interface DataService {
   load(): Promise<Database>
   reset(): Promise<Database>
+  loadDashboardRatings(period: AssessmentPeriod, departmentId: ID | null): Promise<DashboardRatings | undefined>
 
-  /** Passwordless access. Mock: lookup by e-mail. Supabase: magic link / OTP. */
+  loadIndividualReport(leaderId: ID, periodId: ID): Promise<IndividualReport | null>
+
+  /** Passwordless access. Mock: lookup by email. Supabase: email sign-in link. */
   requestAccess(email: string): Promise<Employee | null>
 
-  /** HR Admin sign-in with email + password. Mock: fixed demo account. Supabase: signInWithPassword + role check. */
+  /** HR sign-in with email and password. */
   adminSignIn(email: string, password: string): Promise<boolean>
+  signOut(): Promise<void>
 
   saveDraft(assignmentId: ID, answers: Answers): Promise<Database>
   submitAssessment(assignmentId: ID, answers: Answers): Promise<Database>
@@ -61,7 +76,8 @@ export interface DataService {
 
   publishQuestionnaire(input: { title: string; questions: Question[]; changeNote: string }): Promise<Database>
 
-  createAssignments(periodId: ID, pairs: Array<{ evaluatorId: ID; evaluateeId: ID }>): Promise<MutationResult<AssignResult>>
+  createAssignments(pairs: Array<{ evaluatorId: ID; evaluateeId: ID }>): Promise<MutationResult<AssignResult>>
+  importFeedbackMapping(input: FeedbackMappingInput): Promise<MutationResult<FeedbackMappingResult>>
   removeAssignment(assignmentId: ID): Promise<Database>
 
   updateSettings(patch: Partial<AppSettings>): Promise<Database>

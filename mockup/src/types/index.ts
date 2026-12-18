@@ -20,7 +20,7 @@ export interface Employee {
   isLeader: boolean
   managerId: ID | null
   status: 'active' | 'inactive'
-  joinDate: string // ISO date
+  joinDate: string | null // ISO date when available
 }
 
 export type PeriodStatus = 'draft' | 'active' | 'closed'
@@ -87,12 +87,14 @@ export type AdminRole = 'hr_admin' | 'hr_viewer'
 export interface AppSettings {
   /** Minimum submitted responses before anonymised results are shown. */
   minResponseThreshold: number
-  /** Demo-only role switch. hr_admin may view raw responses and reopen. */
-  adminRole: AdminRole
+  /** HR role of the current session. */
+  adminRole: AdminRole | null
 }
 
 export interface Database {
   schemaVersion: number
+  sessionEmployeeId?: ID
+  employeeAccessDenied?: boolean
   departments: Department[]
   employees: Employee[]
   periods: AssessmentPeriod[]

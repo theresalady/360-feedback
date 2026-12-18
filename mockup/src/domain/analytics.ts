@@ -72,6 +72,11 @@ export const textQuestions = (version: QuestionnaireVersion): Question[] =>
 export const getActivePeriod = (db: Database): AssessmentPeriod | undefined =>
   db.periods.find((p) => p.status === 'active')
 
+export function getAssessmentCycle(periods: AssessmentPeriod[]): AssessmentPeriod | undefined {
+  return periods.find((period) => period.status === 'active') ??
+    [...periods].sort((a, b) => b.startDate.localeCompare(a.startDate) || b.id.localeCompare(a.id))[0]
+}
+
 export const isSubmitted = (a: Assignment) => a.status === 'completed'
 
 export function completionStats(assignments: Assignment[]): CompletionStat {
@@ -218,7 +223,11 @@ export function collectComments(assignments: Assignment[], questionId: ID): Arra
 }
 
 export function buildInsights(assignments: Assignment[], version: QuestionnaireVersion): Insight[] {
-  const stats = competencyStats(assignments, ratingQuestions(version)).filter((s) => s.average !== null)
+  return insightsFromCompetencies(competencyStats(assignments, ratingQuestions(version)))
+}
+
+export function insightsFromCompetencies(competencies: CompetencyStat[]): Insight[] {
+  const stats = competencies.filter((s) => s.average !== null)
   if (!stats.length) return []
   const byAvg = [...stats].sort((a, b) => (b.average ?? 0) - (a.average ?? 0))
   const top = byAvg[0]
@@ -279,14 +288,15 @@ export function buildIndividualReport(db: Database, leaderId: ID, periodId: ID):
   const completion = completionStats(mine)
   const orgStats = competencyStats(periodAssignments, questions)
 
+  const threshold = Math.max(3, db.settings.minResponseThreshold)
   const prev = previousPeriod(db, period)
   let previous: IndividualReport['previous'] = null
   if (prev) {
-    const prevStats = competencyStats(
-      db.assignments.filter((a) => a.periodId === prev.id && a.evaluateeId === leaderId),
-      ratingQuestions(getVersionForPeriod(db, prev.id)),
-    )
-    if (prevStats.some((s) => s.count > 0)) previous = { period: prev, stats: prevStats, overall: overallScore(prevStats) }
+    const previousAssignments = db.assignments.filter((a) => a.periodId === prev.id && a.evaluateeId === leaderId)
+    if (completionStats(previousAssignments).completed >= threshold) {
+      const prevStats = competencyStats(previousAssignments, ratingQuestions(getVersionForPeriod(db, prev.id)))
+      previous = { period: prev, stats: prevStats, overall: overallScore(prevStats) }
+    }
   }
 
   const ranked = stats.filter((s) => s.average !== null).sort((a, b) => (b.average ?? 0) - (a.average ?? 0))
@@ -308,8 +318,8 @@ export function buildIndividualReport(db: Database, leaderId: ID, periodId: ID):
     orgStats,
     orgOverall: overallScore(orgStats),
     previous,
-    meetsThreshold: completion.completed >= db.settings.minResponseThreshold,
-    threshold: db.settings.minResponseThreshold,
+    meetsThreshold: completion.completed >= threshold,
+    threshold,
     strongest: ranked.slice(0, 2),
     opportunities: [...ranked].reverse().slice(0, 2),
     comments,

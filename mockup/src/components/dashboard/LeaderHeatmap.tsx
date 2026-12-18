@@ -6,7 +6,12 @@ import { formatScore, type CompetencyStat, type LeaderSummary } from '@/domain/a
 import { HEAT_LEGEND, heatTone } from '@/lib/chartTheme'
 
 /** Leaders × competencies matrix. Cells below the anonymity threshold stay hidden. */
-export function LeaderHeatmap({ leaders, competencies, threshold }: { leaders: LeaderSummary[]; competencies: CompetencyStat[]; threshold: number }) {
+export function LeaderHeatmap({ leaders, competencies, threshold, linkToReports }: {
+  leaders: Array<LeaderSummary & { hidden: boolean }>
+  competencies: CompetencyStat[]
+  threshold: number
+  linkToReports: boolean
+}) {
   return (
     <div className="space-y-3">
       <div className="overflow-x-auto">
@@ -27,30 +32,31 @@ export function LeaderHeatmap({ leaders, competencies, threshold }: { leaders: L
               <th scope="col" className="w-[72px] pb-2 pl-2 text-center align-bottom text-xs font-semibold text-slate-900">
                 Overall
               </th>
-              <th scope="col" className="w-8 pb-2">
-                <span className="sr-only">Open report</span>
-              </th>
+              {linkToReports && <th scope="col" className="w-8 pb-2"><span className="sr-only">Open report</span></th>}
             </tr>
           </thead>
           <tbody>
             {leaders.map((l) => {
-              const hidden = l.responses < threshold
+              const profile = (
+                <>
+                  <EmployeeAvatar name={l.leader.name} size="sm" />
+                  <span className="min-w-0">
+                    <span className="block truncate font-medium text-slate-900">{l.leader.name}</span>
+                  </span>
+                </>
+              )
               return (
                 <tr key={l.leader.id} className="group">
                   <th scope="row" className="sticky left-0 z-10 bg-white py-1 pr-3 text-left font-normal">
-                    <Link to={`/admin/results/${l.leader.id}`} className="flex items-center gap-2.5 rounded-md py-1 hover:text-teal-800">
-                      <EmployeeAvatar name={l.leader.name} size="sm" />
-                      <span className="min-w-0">
-                        <span className="block truncate font-medium text-slate-900 group-hover:text-teal-800">{l.leader.name}</span>
-                        <span className="block truncate text-xs text-slate-600">{l.departmentName}</span>
-                      </span>
-                    </Link>
+                    {linkToReports ? (
+                      <Link to={`/admin/results/${l.leader.id}`} className="flex items-center gap-2.5 rounded-md py-1 hover:text-teal-800">{profile}</Link>
+                    ) : <div className="flex items-center gap-2.5 py-1">{profile}</div>}
                   </th>
                   <td className="tabular text-center text-slate-700">
                     {l.completion.completed}
                     <span className="text-slate-500">/{l.completion.total}</span>
                   </td>
-                  {hidden ? (
+                  {l.hidden ? (
                     <td colSpan={competencies.length + 1} className="px-1 py-1">
                       <div className="flex h-10 items-center justify-center gap-2 rounded-md bg-slate-50 text-xs text-slate-600">
                         <EyeOff className="h-3.5 w-3.5" aria-hidden="true" />
@@ -81,11 +87,13 @@ export function LeaderHeatmap({ leaders, competencies, threshold }: { leaders: L
                       </td>
                     </>
                   )}
-                  <td className="text-right">
-                    <Link to={`/admin/results/${l.leader.id}`} aria-label={`Open report for ${l.leader.name}`} className="inline-flex h-9 w-8 items-center justify-center rounded-md text-slate-500 hover:bg-slate-100 hover:text-slate-900">
-                      <ChevronRight className="h-4 w-4" />
-                    </Link>
-                  </td>
+                  {linkToReports && (
+                    <td className="text-right">
+                      <Link to={`/admin/results/${l.leader.id}`} aria-label={`Open report for ${l.leader.name}`} className="inline-flex h-9 w-8 items-center justify-center rounded-md text-slate-500 hover:bg-slate-100 hover:text-slate-900">
+                        <ChevronRight className="h-4 w-4" />
+                      </Link>
+                    </td>
+                  )}
                 </tr>
               )
             })}

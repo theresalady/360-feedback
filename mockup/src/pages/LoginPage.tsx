@@ -13,7 +13,7 @@ import { Input } from '@/components/ui/input'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { getActivePeriod } from '@/domain/analytics'
 import { dataService, dataSource } from '@/services'
-import { DEMO_ADMIN } from '@/services/mockDataService'
+import { DEMO_ADMIN, isDemoEmail } from '@/services/mockDataService'
 import { errorMessage } from '@/store/actions'
 import { appStore, useDb } from '@/store/appStore'
 
@@ -26,6 +26,7 @@ function EmployeeForm() {
   const db = useDb()
   const navigate = useNavigate()
   const [notFound, setNotFound] = useState(false)
+  const [sentTo, setSentTo] = useState('')
   const { register, handleSubmit, setValue, formState } = useForm<z.infer<typeof employeeSchema>>({ resolver: zodResolver(employeeSchema), defaultValues: { email: '' } })
 
   const demoAccounts = useMemo(() => {
@@ -40,7 +41,10 @@ function EmployeeForm() {
     setNotFound(false)
     try {
       const employee = await dataService.requestAccess(email)
-      if (dataSource === 'supabase') return void toast.success('Check your inbox for a sign-in link.')
+      if (dataSource === 'supabase') {
+        setSentTo(email)
+        return
+      }
       if (!employee) return setNotFound(true)
       appStore.signIn(employee.id)
       navigate('/employee/assessments')
@@ -51,16 +55,26 @@ function EmployeeForm() {
 
   return (
     <div className="space-y-4">
+      {sentTo ? (
+        <p role="status" className="rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-900">
+          Open the sign-in link sent to {sentTo}.
+        </p>
+      ) : db.employeeAccessDenied && (
+        <p role="alert" className="text-sm text-red-700">This email is not registered as an active employee. Contact HR.</p>
+      )}
       <form onSubmit={onSubmit} noValidate className="space-y-4">
         <FormField label="Company email" htmlFor="email" error={formState.errors.email?.message ?? (notFound ? 'This email is not registered. Contact HR.' : undefined)}>
           <div className="relative">
             <Mail className="pointer-events-none absolute left-3 top-3 h-4 w-4 text-slate-500" aria-hidden="true" />
-            <Input id="email" type="email" autoComplete="email" inputMode="email" placeholder="nama@arunika.example" className="pl-9" aria-invalid={Boolean(formState.errors.email) || notFound} {...register('email', { onChange: () => setNotFound(false) })} />
+            <Input id="email" type="email" autoComplete="email" inputMode="email" placeholder="nama@arunika.example" className="pl-9" aria-invalid={Boolean(formState.errors.email) || notFound} {...register('email', { onChange: () => {
+              setNotFound(false)
+              setSentTo('')
+            } })} />
           </div>
         </FormField>
         <Button type="submit" className="w-full" disabled={formState.isSubmitting}>
           {formState.isSubmitting ? <Loader2 className="animate-spin" /> : null}
-          Continue <ArrowRight />
+          {dataSource === 'supabase' ? 'Email me a sign-in link' : 'Continue'} <ArrowRight />
         </Button>
       </form>
       {dataSource === 'mock' && (
@@ -86,8 +100,14 @@ function AdminForm() {
   const onSubmit = handleSubmit(async ({ email, password }) => {
     setDenied(false)
     try {
+      if (isDemoEmail(email)) {
+        if (!(await appStore.signInDemo(password))) return setDenied(true)
+        navigate('/admin')
+        return
+      }
       if (!(await dataService.adminSignIn(email, password))) return setDenied(true)
-      appStore.adminSignIn()
+      if (dataSource === 'supabase') await appStore.load()
+      else appStore.adminSignIn()
       navigate('/admin')
     } catch (e) {
       toast.error(errorMessage(e))
@@ -114,7 +134,7 @@ function AdminForm() {
           Sign in <ArrowRight />
         </Button>
       </form>
-      {dataSource === 'mock' && (
+      {
         <div className="rounded-lg border border-dashed border-slate-300 p-3">
           <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-600">Demo account</p>
           <button
@@ -128,7 +148,7 @@ function AdminForm() {
             {DEMO_ADMIN.email} · password: {DEMO_ADMIN.password}
           </button>
         </div>
-      )}
+      }
     </div>
   )
 }

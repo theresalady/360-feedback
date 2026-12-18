@@ -31,7 +31,7 @@ export function AdminSettingsDialog({ open, onOpenChange }: { open: boolean; onO
         </DialogHeader>
 
         <FormField label="Signed-in role (demo)" htmlFor="role" hint="HR Admin can open raw responses and reopen submitted assessments. HR Viewer sees anonymised results only.">
-          <Select value={db.settings.adminRole} onValueChange={(v) => void update({ adminRole: v as AdminRole })}>
+          <Select value={db.settings.adminRole ?? undefined} onValueChange={(v) => void update({ adminRole: v as AdminRole })}>
             <SelectTrigger id="role">
               <SelectValue />
             </SelectTrigger>
@@ -46,13 +46,13 @@ export function AdminSettingsDialog({ open, onOpenChange }: { open: boolean; onO
           <Input
             id="threshold"
             type="number"
-            min={1}
+            min={3}
             max={20}
             className="w-28"
             value={db.settings.minResponseThreshold}
             onChange={(e) => {
               const n = Number(e.target.value)
-              if (Number.isInteger(n) && n >= 1 && n <= 20) void update({ minResponseThreshold: n })
+              if (Number.isInteger(n) && n >= 3 && n <= 20) void update({ minResponseThreshold: n })
             }}
           />
         </FormField>

@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from 'react'
-import { dataService } from '@/services'
+import { dataService, dataSource, defaultDataSource, setDemoSession } from '@/services'
+import { DEMO_ADMIN } from '@/services/mockDataService'
 import type { Database, ID } from '@/types'
 
 /**
@@ -12,9 +13,7 @@ export interface AppState {
   status: 'idle' | 'loading' | 'ready' | 'error'
   error: string | null
   db: Database | null
-  /** Demo session: the employee who "signed in" by email. */
   sessionEmployeeId: ID | null
-  /** Demo session: HR Admin signed in with email + password. */
   adminSignedIn: boolean
 }
 
@@ -35,11 +34,35 @@ const readSession = (): ID | null => {
   }
 }
 
-let state: AppState = { status: 'idle', error: null, db: null, sessionEmployeeId: readSession(), adminSignedIn: readAdmin() }
+let state: AppState = {
+  status: 'idle',
+  error: null,
+  db: null,
+  sessionEmployeeId: dataSource === 'mock' ? readSession() : null,
+  adminSignedIn: dataSource === 'mock' && readAdmin(),
+}
 const listeners = new Set<() => void>()
 const setState = (patch: Partial<AppState>) => {
   state = { ...state, ...patch }
   listeners.forEach((l) => l())
+}
+
+async function signOutSupabase() {
+  await dataService.signOut()
+  setState({ db: null, adminSignedIn: false, sessionEmployeeId: null, status: 'idle' })
+  await appStore.load()
+}
+
+async function leaveDemo() {
+  try {
+    sessionStorage.removeItem(ADMIN_KEY)
+    sessionStorage.removeItem(SESSION_KEY)
+  } catch {
+    // Session state is also cleared in memory.
+  }
+  setDemoSession(false)
+  setState({ db: null, adminSignedIn: false, sessionEmployeeId: null, status: 'idle' })
+  await appStore.load()
 }
 
 export const appStore = {
@@ -52,7 +75,13 @@ export const appStore = {
     if (state.status === 'loading') return
     setState({ status: 'loading', error: null })
     try {
-      setState({ db: await dataService.load(), status: 'ready' })
+      const db = await dataService.load()
+      setState({
+        db,
+        status: 'ready',
+        adminSignedIn: dataSource === 'supabase' ? Boolean(db.settings.adminRole) : state.adminSignedIn,
+        sessionEmployeeId: dataSource === 'supabase' ? db.sessionEmployeeId ?? null : state.sessionEmployeeId,
+      })
     } catch (e) {
       setState({ status: 'error', error: e instanceof Error ? e.message : 'Failed to load data.' })
     }
@@ -76,7 +105,17 @@ export const appStore = {
     }
     setState({ adminSignedIn: true })
   },
-  adminSignOut() {
+  async signInDemo(password: string) {
+    if (password !== DEMO_ADMIN.password) return false
+    setDemoSession(true)
+    setState({ db: null, sessionEmployeeId: null, status: 'idle' })
+    this.adminSignIn()
+    await this.load()
+    return true
+  },
+  async adminSignOut() {
+    if (dataSource === 'mock' && defaultDataSource === 'supabase') return leaveDemo()
+    if (dataSource === 'supabase') return signOutSupabase()
     try {
       sessionStorage.removeItem(ADMIN_KEY)
     } catch {
@@ -84,7 +123,9 @@ export const appStore = {
     }
     setState({ adminSignedIn: false })
   },
-  signOut() {
+  async signOut() {
+    if (dataSource === 'mock' && defaultDataSource === 'supabase') return leaveDemo()
+    if (dataSource === 'supabase') return signOutSupabase()
     try {
       sessionStorage.removeItem(SESSION_KEY)
     } catch {
