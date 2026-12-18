@@ -13,7 +13,7 @@ import { Input } from '@/components/ui/input'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { getActivePeriod } from '@/domain/analytics'
 import { dataService, dataSource } from '@/services'
-import { DEMO_ADMIN, isDemoEmail } from '@/services/mockDataService'
+import { isDemoEmail } from '@/services/mockDataService'
 import { errorMessage } from '@/store/actions'
 import { appStore, useDb } from '@/store/appStore'
 
@@ -91,7 +91,7 @@ function EmployeeForm() {
 function AdminForm() {
   const navigate = useNavigate()
   const [denied, setDenied] = useState(false)
-  const { register, handleSubmit, setValue, formState } = useForm<z.infer<typeof adminSchema>>({ resolver: zodResolver(adminSchema), defaultValues: { email: '', password: '' } })
+  const { register, handleSubmit, formState } = useForm<z.infer<typeof adminSchema>>({ resolver: zodResolver(adminSchema), defaultValues: { email: '', password: '' } })
 
   const onSubmit = handleSubmit(async ({ email, password }) => {
     setDenied(false)
@@ -130,21 +130,6 @@ function AdminForm() {
           Sign in <ArrowRight />
         </Button>
       </form>
-      {
-        <div className="rounded-lg border border-dashed border-slate-300 p-3">
-          <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-600">Demo account</p>
-          <button
-            type="button"
-            className="block min-h-10 w-full rounded-md px-2 text-left text-sm font-medium text-teal-800 hover:bg-slate-100"
-            onClick={() => {
-              setValue('email', DEMO_ADMIN.email)
-              setValue('password', DEMO_ADMIN.password)
-            }}
-          >
-            {DEMO_ADMIN.email} · password: {DEMO_ADMIN.password}
-          </button>
-        </div>
-      }
     </div>
   )
 }
