@@ -1,6 +1,6 @@
 # Orbit360 di Supabase
 
-Implementasi ini mengikuti dokumen 01–06 di [docs](../docs). Proyek memiliki sembilan tabel, satu view untuk Data API, empat view internal untuk pelaporan, dan delapan RPC publik dengan akses sesuai peran. Dashboard dan laporan individu memakai sumber rating yang sama.
+Implementasi ini mengikuti dokumen 01–06 di [docs](../docs). Proyek memiliki sembilan tabel, satu view untuk Data API, empat view internal untuk pelaporan, dan RPC dengan akses sesuai peran. Dashboard dan laporan individu memakai sumber rating yang sama.
 
 ## 1. Jalankan migration lewat SQL Editor
 
@@ -15,6 +15,12 @@ Implementasi ini mengikuti dokumen 01–06 di [docs](../docs). Proyek memiliki s
    | 3 | [20261218000300_assessment_rpcs.sql](migrations/20261218000300_assessment_rpcs.sql) | R1, R2, R7, R8 |
    | 4 | [20261218000400_reporting.sql](migrations/20261218000400_reporting.sql) | View internal dan R3–R6 |
    | 5 | [20261218000500_initial_questionnaire.sql](migrations/20261218000500_initial_questionnaire.sql) | Versi 1, 10 pertanyaan, lima label rating, threshold 3 |
+   | 6 | [20261218000600_spreadsheet_import.sql](migrations/20261218000600_spreadsheet_import.sql) | Impor karyawan dan assignment untuk akun HR |
+   | 7 | [20261218000700_anonymous_feedback_reports.sql](migrations/20261218000700_anonymous_feedback_reports.sql) | Laporan dengan feedback anonim |
+   | 8 | [20261218000800_verified_employee_sign_in.sql](migrations/20261218000800_verified_employee_sign_in.sql) | Akses karyawan lewat email yang sudah diverifikasi |
+   | 9 | [20261218000900_single_feedback_cycle.sql](migrations/20261218000900_single_feedback_cycle.sql) | Siklus tunggal yang dibuat otomatis saat penugasan pertama |
+   | 10 | [20261218001000_mapping_employee_registration.sql](migrations/20261218001000_mapping_employee_registration.sql) | Pendaftaran email karyawan baru dari Mapping 360 Feedback |
+   | 11 | [20261218001100_public_feedback.sql](migrations/20261218001100_public_feedback.sql) | Kuesioner dan pengiriman respons publik |
 
 4. Jalankan pemeriksaan berikut. Hasil yang diharapkan adalah versi 1 dengan 10 pertanyaan, tujuh rating dan tiga teks.
 
@@ -27,26 +33,39 @@ Implementasi ini mengikuti dokumen 01–06 di [docs](../docs). Proyek memiliki s
    group by v.version;
    ```
 
-5. Catat kelima file yang sudah berhasil dijalankan. Jika satu file gagal, berhenti dan perbaiki error di file itu sebelum mencoba ulang. Eksekusi manual melalui SQL Editor tidak mencatat file ke riwayat migration Supabase CLI. Jika beralih ke CLI nanti, rekonsiliasi riwayat migration dengan database sebelum menjalankan `db push`.
+5. Catat file yang sudah berhasil dijalankan. Jika satu file gagal, berhenti dan perbaiki error di file itu sebelum mencoba ulang. Eksekusi manual melalui SQL Editor tidak mencatat file ke riwayat migration Supabase CLI. Jika beralih ke CLI nanti, rekonsiliasi riwayat migration dengan database sebelum menjalankan `db push`.
+
+Jika upload menampilkan `PGRST202` untuk `import_feedback_mapping`, pastikan migration 9 dan 10 sudah dijalankan di proyek yang dipakai aplikasi. Migration 10 juga meminta PostgREST memuat ulang schema cache ketika transaksi berhasil. [Panduan reload schema Supabase](https://supabase.com/kb/troubleshooting/refresh-postgrest-schema)
+
+Jika konfirmasi impor menampilkan `function public.import_assignments(uuid, jsonb) does not exist`, jalankan ulang [migration 6](migrations/20261218000600_spreadsheet_import.sql). File itu memasang fungsi dasar yang dipanggil oleh migration 9. Setelah berhasil, ulangi konfirmasi impor.
 
 ## 2. Uji dengan data fiktif
 
-1. Di proyek pengujian yang sudah menjalankan kelima migration, jalankan [seed.sql](seed.sql) sekali di SQL Editor. Seed berisi dua departemen, tujuh karyawan fiktif, satu periode, dan tujuh assignments dengan status yang bervariasi. Maya memiliki tiga respons yang sudah dikirim dan hasilnya terlihat. Tono memiliki satu respons yang sudah dikirim dan hasil individunya tersembunyi.
+1. Di proyek pengujian yang sudah menjalankan semua migration, jalankan [seed.sql](seed.sql) sekali di SQL Editor. Seed berisi dua departemen, tujuh karyawan fiktif, satu periode, dan tujuh assignments dengan status yang bervariasi. Maya memiliki tiga respons yang sudah dikirim dan hasilnya terlihat. Tono memiliki satu respons yang sudah dikirim dan hasil individunya tersembunyi.
 2. Jalankan [database_smoke.sql](tests/database_smoke.sql) sebagai `postgres` pada proyek pengujian tersebut. Skrip membuat akun Auth sementara di dalam transaksi, mensimulasikan klaim tiap pengguna, dan me-rollback seluruh perubahan tes. Seed tetap tersedia untuk pengujian berikutnya.
-3. Untuk pengujian Auth sungguhan, aktifkan **Anonymous Sign-Ins**, nonaktifkan pendaftaran email publik, dan buat akun HR melalui **Authentication → Users**. Ambil UUID akun Auth lalu daftarkan perannya di SQL Editor.
+3. Untuk pengujian Auth sungguhan, buat akun HR melalui **Authentication → Users**. Ambil UUID akun Auth lalu daftarkan perannya di SQL Editor.
 
    ```sql
    insert into public.hr_users (auth_user_id, role)
    values ('<UUID akun HR yang sudah dibuat>', 'hr_admin');
    ```
 
-   Gunakan `hr_viewer` untuk akun uji Viewer. Email fiktif untuk alur karyawan antara lain `dina@example.test` dan `rafi@example.test`.
+   Gunakan `hr_viewer` untuk akun uji Viewer.
+
+4. Untuk login karyawan, masukkan alamat email yang sama di **Employees** dan **Authentication → Users**. Pakai alamat yang bisa menerima email. Tambahkan `http://127.0.0.1:5174/` ke **Authentication → URL Configuration → Redirect URLs** untuk pengujian lokal dan tambahkan URL dasar GitHub Pages untuk deployment.
+5. Buka tab **Employee**, masukkan email karyawan, lalu buka tautan masuk dari inbox. Untuk mengirim ke alamat di luar tim proyek Supabase, konfigurasi [custom SMTP](https://supabase.com/docs/guides/auth/auth-smtp).
 
 ## 3. Siapkan master data produksi
 
 1. Buat departemen resmi dan daftarkan akun HR yang berwenang. Migration produksi hanya mengisi kuesioner awal dan pengaturan default.
-2. Buat satu periode resmi di `public.assessment_periods` dengan nama dan tanggal yang disepakati, status `active`, dan `questionnaire_version_id` milik versi yang dipilih. Tanggal deadline bersifat informatif. Untuk menghentikan pengisian, ubah status periode menjadi `closed`.
-3. Sebelum memakai data sungguhan, validasi alur Auth dan Data API di proyek pengujian. Baseline dokumen mengizinkan login karyawan tanpa bukti pemilikan email. Orang yang mengetahui email aktif bisa masuk atas nama karyawan tersebut. Agregat organisasi dan departemen juga tetap mencakup leader yang hasil individunya tersembunyi. Kedua keputusan ini tercatat sebagai Q2 dan Q7 di dokumen 01 dan 05.
+2. Unggah Mapping 360 Feedback dari halaman **Assignments**. Saat dikonfirmasi, baris dengan `Nama` dan `Email` baru menambah karyawan ke departemen **Unassigned**. Untuk evaluator yang hanya tercantum sebagai nama, siapkan nama dan emailnya di **Employees** atau tambahkan baris `Nama` dan `Email` di workbook. Penugasan pertama membuat siklus dengan kuesioner terbaru atau memakai siklus aktif yang sudah ada.
+3. Sebelum memakai data sungguhan, validasi alur Auth dan Data API di proyek pengujian. Login karyawan memakai tautan Supabase Auth dan mencocokkan email terverifikasi dengan data karyawan aktif.
+
+## Formulir publik
+
+Setelah menerapkan migration 11 dan deploy frontend, bagikan URL aplikasi dengan akhiran `/#/feedback`. Formulir memakai kuesioner terbaru yang dipublikasikan. Alamat email yang diisi disimpan bersama jawaban sebagai data yang diberikan peserta.
+
+Respons publik tersimpan di `public.public_feedback_responses` dan dapat diperiksa melalui Supabase SQL Editor. Pada Data API, hanya akun HR Admin yang dapat membaca tabel ini. Laporan per pemimpin dan status penugasan memakai respons dari alur penugasan pribadi.
 
 ## Catatan kontrak
 

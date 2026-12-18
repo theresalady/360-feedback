@@ -10,6 +10,13 @@ export function LandingPage() {
   const completion = completionStats(db.assignments.filter((a) => a.periodId === period?.id))
   const portals = [
     {
+      to: '/feedback',
+      icon: UserRound,
+      title: 'Formulir 360 Feedback',
+      text: 'Masukkan email Anda untuk mengisi dan mengirim respons.',
+      cta: 'Isi formulir',
+    },
+    {
       to: '/employee',
       icon: UserRound,
       title: 'Employee Portal',

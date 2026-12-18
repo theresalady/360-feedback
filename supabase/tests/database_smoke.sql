@@ -2,40 +2,82 @@
 -- Temporary Auth fixtures and all test mutations are rolled back.
 begin;
 
-insert into auth.users (id, email, is_anonymous) values
-  ('36000000-0000-4000-8000-000000004001', null, true),
-  ('36000000-0000-4000-8000-000000004002', 'orbit-viewer@example.test', false),
-  ('36000000-0000-4000-8000-000000004003', 'orbit-admin@example.test', false);
+insert into auth.users (id, email, is_anonymous, email_confirmed_at) values
+  ('36000000-0000-4000-8000-000000004001', 'rafi@example.test', false, now()),
+  ('36000000-0000-4000-8000-000000004002', 'orbit-viewer@example.test', false, now()),
+  ('36000000-0000-4000-8000-000000004003', 'orbit-admin@example.test', false, now()),
+  ('36000000-0000-4000-8000-000000004004', 'dina@example.test', false, now()),
+  ('36000000-0000-4000-8000-000000004005', 'bayu@example.test', false, now()),
+  ('36000000-0000-4000-8000-000000004006', 'sari@example.test', false, null),
+  ('36000000-0000-4000-8000-000000004007', null, true, null);
 insert into public.hr_users values
   ('36000000-0000-4000-8000-000000004002', 'hr_viewer'),
   ('36000000-0000-4000-8000-000000004003', 'hr_admin');
 
 set local role anon;
 do $$
+declare
+  questionnaire jsonb := public.get_public_questionnaire();
+  questionnaire_id uuid := (questionnaire->>'id')::uuid;
+  submission_id uuid := '36000000-0000-4000-8000-000000005001';
+  answers jsonb;
 begin
   assert not has_table_privilege('public.assignments', 'select');
+  assert not has_table_privilege('public.responses', 'select');
+  assert not has_table_privilege('public.public_feedback_responses', 'select');
+  assert not has_table_privilege('public.public_feedback_responses', 'insert');
+  assert not has_function_privilege('public.results_overview(uuid)', 'execute');
   assert not has_function_privilege('public.employee_sign_in(text)', 'execute');
+  assert not has_function_privilege('public.import_feedback_assignments(jsonb)', 'execute');
+  assert not has_function_privilege('public.import_feedback_mapping(jsonb,jsonb)', 'execute');
+  assert jsonb_array_length(questionnaire->'questions') = 10;
+  select jsonb_object_agg(q->>'id', case when q->>'type' = 'rating' then '4'::jsonb else '"Feedback publik"'::jsonb end)
+  into answers from jsonb_array_elements(questionnaire->'questions') q;
+  begin
+    perform public.submit_public_feedback(submission_id, questionnaire_id, 'invalid-email', answers);
+    raise exception 'Accepted an invalid email';
+  exception when raise_exception then
+    if sqlerrm <> 'INVALID_EMAIL' then raise; end if;
+  end;
+  begin
+    perform public.submit_public_feedback(submission_id, questionnaire_id, 'form@example.test', '{}');
+    raise exception 'Accepted incomplete public feedback';
+  exception when raise_exception then
+    if sqlerrm <> 'INVALID_ANSWER' then raise; end if;
+  end;
+  perform public.submit_public_feedback(submission_id, questionnaire_id, 'form@example.test', answers);
+  perform public.submit_public_feedback(submission_id, questionnaire_id, 'retry@example.test', answers);
 end;
 $$;
 reset role;
 
 set local role authenticated;
 select set_config('request.jwt.claims',
-  '{"sub":"36000000-0000-4000-8000-000000004001","role":"authenticated","is_anonymous":true}', true);
+  '{"sub":"36000000-0000-4000-8000-000000004007","email":"rafi@example.test","role":"authenticated","is_anonymous":true}', true);
+do $$ begin
+  assert orbit_private.current_employee_id() is null;
+  assert not has_function_privilege('public.employee_sign_in(text)', 'execute');
+  assert (select count(*) = 0 from public.public_feedback_responses);
+end $$;
 
+select set_config('request.jwt.claims',
+  '{"sub":"36000000-0000-4000-8000-000000004005","role":"authenticated","is_anonymous":false}', true);
+do $$ begin
+  assert orbit_private.current_employee_id() is null;
+end $$;
+
+select set_config('request.jwt.claims',
+  '{"sub":"36000000-0000-4000-8000-000000004006","role":"authenticated","is_anonymous":false}', true);
+do $$ begin
+  assert orbit_private.current_employee_id() is null;
+end $$;
+
+select set_config('request.jwt.claims',
+  '{"sub":"36000000-0000-4000-8000-000000004001","role":"authenticated","is_anonymous":false}', true);
 do $$
-declare result jsonb;
 begin
-  assert (select count(*) = 0 from public.departments);
-  assert (select count(*) = 0 from public.assignment_overview);
-  begin
-    perform public.employee_sign_in('bayu@example.test');
-    raise exception 'Inactive employee was accepted';
-  exception when raise_exception then
-    if sqlerrm <> 'NOT_REGISTERED' then raise; end if;
-  end;
-  result := public.employee_sign_in(' RAFI@EXAMPLE.TEST ');
-  assert result->>'email' = 'rafi@example.test';
+  assert orbit_private.current_employee_id() = '36000000-0000-4000-8000-000000002002';
+  assert (select count(*) = 0 from public.public_feedback_responses);
   assert (select count(*) = 2 from public.assignment_overview);
   assert (select answered_count = 2 from public.assignment_overview
     where assignment_id = '36000000-0000-4000-8000-000000003106');
@@ -97,12 +139,6 @@ begin
   assert hidden_report->'comments' = '[]'::jsonb;
   assert jsonb_array_length(public.results_leaders()) = 2;
   begin
-    perform public.results_raw_responses('36000000-0000-4000-8000-000000002006');
-    raise exception 'Viewer accessed raw responses';
-  exception when raise_exception then
-    if sqlerrm <> 'FORBIDDEN' then raise; end if;
-  end;
-  begin
     perform public.reopen_assessment('36000000-0000-4000-8000-000000003101');
     raise exception 'Viewer reopened assignment';
   exception when raise_exception then
@@ -120,19 +156,18 @@ select set_config('request.jwt.claims',
   '{"sub":"36000000-0000-4000-8000-000000004003","role":"authenticated","is_anonymous":false}', true);
 do $$
 begin
-  assert jsonb_array_length(public.results_raw_responses('36000000-0000-4000-8000-000000002006')) = 3;
-  assert public.results_raw_responses('36000000-0000-4000-8000-000000002007') = '[]'::jsonb;
+  assert to_regprocedure('public.results_raw_responses(uuid)') is null;
+  assert (select count(*) = 0 from public.responses);
   perform public.reopen_assessment('36000000-0000-4000-8000-000000003101');
   assert (public.results_overview()->>'responses')::int = 3;
 end;
 $$;
 
 select set_config('request.jwt.claims',
-  '{"sub":"36000000-0000-4000-8000-000000004001","role":"authenticated","is_anonymous":true}', true);
+  '{"sub":"36000000-0000-4000-8000-000000004004","role":"authenticated","is_anonymous":false}', true);
 do $$
 declare answers jsonb;
 begin
-  perform public.employee_sign_in('dina@example.test');
   assert (select answered_count = 10 and reopened_at is not null from public.assignment_overview
     where assignment_id = '36000000-0000-4000-8000-000000003101');
   select jsonb_agg(jsonb_strip_nulls(jsonb_build_object(
@@ -145,6 +180,65 @@ begin
   exception when raise_exception then
     if sqlerrm <> 'ALREADY_SUBMITTED' then raise; end if;
   end;
+end;
+$$;
+
+reset role;
+delete from public.assignments where period_id = '36000000-0000-4000-8000-000000003000';
+delete from public.assessment_periods where id = '36000000-0000-4000-8000-000000003000';
+set local role authenticated;
+
+do $$
+declare
+  pairs jsonb := '[{"evaluator_id":"36000000-0000-4000-8000-000000002002","evaluatee_id":"36000000-0000-4000-8000-000000002006"}]';
+  first_import jsonb;
+  repeated_import jsonb;
+begin
+  begin
+    perform public.import_feedback_assignments(pairs);
+    raise exception 'Employee imported assignments';
+  exception when insufficient_privilege then
+    assert sqlerrm = 'FORBIDDEN';
+  end;
+
+  perform set_config('request.jwt.claims',
+    '{"sub":"36000000-0000-4000-8000-000000004003","role":"authenticated","is_anonymous":false}', true);
+  assert (select count(*) = 1 and bool_and(email = 'form@example.test')
+    from public.public_feedback_responses where id = '36000000-0000-4000-8000-000000005001');
+  begin
+    perform public.import_feedback_assignments(
+      '[{"evaluator_id":"36000000-0000-4000-8000-000000002002","evaluatee_id":"00000000-0000-0000-0000-000000000001"}]');
+    raise exception 'Invalid assignment accepted';
+  exception when foreign_key_violation then
+    assert (select count(*) = 0 from public.assessment_periods);
+  end;
+
+  first_import := public.import_feedback_assignments(pairs);
+  repeated_import := public.import_feedback_assignments(pairs);
+  assert first_import->'period'->>'status' = 'active';
+  assert jsonb_array_length(first_import->'assignments') = 1;
+  assert repeated_import->'period' = first_import->'period';
+  assert jsonb_array_length(repeated_import->'assignments') = 0;
+  assert (select count(*) = 1 from public.assessment_periods);
+  assert (select count(*) = 1 from public.assignments);
+end;
+$$;
+
+do $$
+declare
+  roster jsonb := '[{"name":"New Evaluatee","email":"New.Evaluatee@example.test"},{"name":"Existing employee","email":"RAFI@example.test"}]';
+  pairs jsonb := '[{"evaluator_email":"rafi@example.test","evaluatee_email":"new.evaluatee@example.test"}]';
+  mapped jsonb;
+begin
+  mapped := public.import_feedback_mapping(roster, pairs);
+  assert (mapped->>'employees_created')::int = 1;
+  assert mapped->'department'->>'name' = 'Unassigned';
+  assert jsonb_array_length(mapped->'assignments') = 1;
+  assert (select name = 'Rafi Demo' from public.employees where email::text = 'rafi@example.test');
+  mapped := public.import_feedback_mapping(roster, pairs);
+  assert (mapped->>'employees_created')::int = 0 and (mapped->>'duplicates')::int = 1;
+  assert jsonb_array_length(mapped->'assignments') = 0;
+  assert (select count(*) = 1 from public.assessment_periods);
 end;
 $$;
 

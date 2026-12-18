@@ -119,9 +119,9 @@ Shared: collapsible sidebar (mobile drawer), demo portal switcher, sign out, loa
 | F14 | **Employees cannot be deleted**, only deactivated. Deactivating does not affect their existing assignments or submitted answers. | Rule needed for inactive evaluators/evaluatees (Q10). |
 | F15 | **Unused model fields**: `managerId`, `joinDate`, question `required`, and “previous period” comparison code. | Should not be carried into the database. |
 | F16 | **Demo-only elements**: portal switcher, demo email/account shortcuts, “Reset demo data”, landing page. | Remove or hide for production. |
-| F17 | **Supabase service is a stub.** Only the two sign-in calls are sketched; every other method throws “not implemented”. | Expected at this phase. |
+| F17 | **Supabase mode supports HR sign-in, employee management, and assignments.** Employee assessments, questionnaire publishing, and results still use mock mode. | Remaining integration work. |
 | F18 | **Exports are built in the browser** from data already loaded. | Works with a backend as long as the page’s query returns the same rows. |
-| F19 | **SheetJS from npm (`xlsx@0.18.5`)** is no longer updated there. | Replace or isolate before production. |
+| F19 | **SheetJS is pinned to the official CDN release (0.20.3).** | The package lock records the tarball and its integrity hash. |
 | F20 | **Two department filters mean different things**: the dashboard filters by the evaluated leader’s department, Monitoring by the evaluator’s. | Label them, or align them (Q12). |
 | F21 | **Product name differs** between the React build (“360 Feedback”) and the design canvas (“Orbit360”). | Q1. |
 | F22 | **Design canvas is not a complete mockup**: several buttons are drawn but inactive, tables are samples, and it has no department comparison chart. | The React app is the behavioural reference (04 §5). |

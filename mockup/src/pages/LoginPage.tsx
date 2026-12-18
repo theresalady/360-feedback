@@ -180,6 +180,9 @@ export function LoginPage() {
           </CardContent>
         </Card>
       </Tabs>
+      <Button asChild variant="link" className="mt-4 self-start px-0">
+        <Link to="/feedback">Isi formulir 360 Feedback</Link>
+      </Button>
     </div>
   )
 }

@@ -9,6 +9,7 @@ import { appStore, useAppState } from '@/store/appStore'
 import { LandingPage } from '@/pages/LandingPage'
 import { NotFoundPage } from '@/pages/NotFoundPage'
 import { LoginPage } from '@/pages/LoginPage'
+import { PublicFeedbackPage } from '@/pages/PublicFeedbackPage'
 import { MyAssessmentsPage } from '@/pages/employee/MyAssessmentsPage'
 import { AssessmentFormPage } from '@/pages/employee/AssessmentFormPage'
 import { SubmissionConfirmationPage } from '@/pages/employee/SubmissionConfirmationPage'
@@ -53,6 +54,7 @@ export default function App() {
     <TooltipProvider delayDuration={150}>
       <HashRouter>
         <Routes>
+          <Route path="/feedback" element={<PublicFeedbackPage />} />
           <Route element={<DataGate />}>
             <Route path="/" element={isDemo ? <LandingPage /> : <SupabaseHome />} />
             <Route path="/login" element={<LoginPage />} />

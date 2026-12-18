@@ -1,8 +1,8 @@
 import { z } from 'zod'
-import type { Answers, QuestionnaireVersion } from '@/types'
+import type { Answers, Question } from '@/types'
 
 /** Zod schema generated from a questionnaire version (required flags honoured). */
-export function buildAnswerSchema(version: QuestionnaireVersion) {
+export function buildAnswerSchema(version: { questions: Question[] }) {
   const shape: Record<string, z.ZodTypeAny> = {}
   for (const q of version.questions) {
     if (q.type === 'rating') {

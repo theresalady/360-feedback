@@ -184,7 +184,7 @@ Errors: `FORBIDDEN`, `ASSIGNMENT_NOT_FOUND`, `NOT_SUBMITTED`. As today, reopenin
 | List | `from('employees').select('id,name,email,position,is_leader,status,department_id,departments(name)')` | Search, filter, sort and pagination can stay in the browser (≈50 rows) or use `ilike` / `eq` / `order` / `range`. |
 | Add | `insert({ name, email, position, department_id, is_leader, status })` | `23505` → “Another employee already uses this email address.” |
 | Edit | `update({...}).eq('id', id)` | Same mapping. |
-| Import | `upsert(rows, { onConflict: 'email' }).select('id')` | Rows validated in the browser first (required fields, email format, department name → id). Created vs updated is derived by comparing with the emails already loaded. |
+| Import | `rpc('import_employees', { p_employees })` | The browser validates rows and resolves department IDs. The database matches case-insensitive email, applies the batch in one transaction, and returns changed employees and insert/update counts. |
 | Departments | `from('departments').select('id,name').order('name')` | |
 
 ### Q5. Assignments — Query
@@ -192,7 +192,7 @@ Errors: `FORBIDDEN`, `ASSIGNMENT_NOT_FOUND`, `NOT_SUBMITTED`. As today, reopenin
 | Action | Call | Notes |
 |---|---|---|
 | List | V1 `.eq('period_id', id)` | Grouping by evaluator in the browser, as today. |
-| Create (manual, upload, by department) | `from('assignments').upsert(pairs, { onConflict: 'period_id,evaluator_id,evaluatee_id', ignoreDuplicates: true }).select('id')` | `created` = rows returned; `duplicates` = valid pairs sent − created; `invalid` (unknown email, same person) is counted in the browser before sending. |
+| Create (manual, upload, by department) | `rpc('import_assignments', { p_period_id, p_pairs })` | The database inserts new pairs into the active period and returns the rows created. Duplicates equal valid pairs sent minus rows created. The browser counts invalid pairs before sending. |
 | Remove | `from('assignments').delete().eq('id', id).select('id')` | RLS allows deleting only rows that are not `completed`; no row returned → “Submitted assessments cannot be removed.” |
 
 ### Q6. Questionnaire — Query + RPC
