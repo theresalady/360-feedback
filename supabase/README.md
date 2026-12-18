@@ -21,6 +21,7 @@ Implementasi ini mengikuti dokumen 01–06 di [docs](../docs). Proyek memiliki s
    | 9 | [20261218000900_single_feedback_cycle.sql](migrations/20261218000900_single_feedback_cycle.sql) | Siklus tunggal yang dibuat otomatis saat penugasan pertama |
    | 10 | [20261218001000_mapping_employee_registration.sql](migrations/20261218001000_mapping_employee_registration.sql) | Pendaftaran email karyawan baru dari Mapping 360 Feedback |
    | 11 | [20261218001100_public_feedback.sql](migrations/20261218001100_public_feedback.sql) | Kuesioner dan pengiriman respons publik |
+   | 12 | [20261218001200_disable_public_feedback.sql](migrations/20261218001200_disable_public_feedback.sql) | Menutup akses ke formulir publik |
 
 4. Jalankan pemeriksaan berikut. Hasil yang diharapkan adalah versi 1 dengan 10 pertanyaan, tujuh rating dan tiga teks.
 
@@ -61,11 +62,11 @@ Jika konfirmasi impor menampilkan `function public.import_assignments(uuid, json
 2. Unggah Mapping 360 Feedback dari halaman **Assignments**. Saat dikonfirmasi, baris dengan `Nama` dan `Email` baru menambah karyawan ke departemen **Unassigned**. Untuk evaluator yang hanya tercantum sebagai nama, siapkan nama dan emailnya di **Employees** atau tambahkan baris `Nama` dan `Email` di workbook. Penugasan pertama membuat siklus dengan kuesioner terbaru atau memakai siklus aktif yang sudah ada.
 3. Sebelum memakai data sungguhan, validasi alur Auth dan Data API di proyek pengujian. Login karyawan memakai tautan Supabase Auth dan mencocokkan email terverifikasi dengan data karyawan aktif.
 
-## Formulir publik
+## Akses peserta
 
-Setelah menerapkan migration 11 dan deploy frontend, bagikan URL aplikasi dengan akhiran `/#/feedback`. Formulir memakai kuesioner terbaru yang dipublikasikan. Alamat email yang diisi disimpan bersama jawaban sebagai data yang diberikan peserta.
+Jika migration 11 sudah diterapkan, jalankan migration 12 untuk menutup akses Data API ke formulir publik. Setelah frontend terbaru di-deploy, URL lama `/#/feedback` akan mengarah ke portal karyawan. Bagikan URL `/#/employee/assessments` untuk akses peserta.
 
-Respons publik tersimpan di `public.public_feedback_responses` dan dapat diperiksa melalui Supabase SQL Editor. Pada Data API, hanya akun HR Admin yang dapat membaca tabel ini. Laporan per pemimpin dan status penugasan memakai respons dari alur penugasan pribadi.
+Respons publik yang pernah dikirim tersimpan di `public.public_feedback_responses` dan dapat diperiksa melalui Supabase SQL Editor atau Data API oleh akun HR Admin. Laporan per pemimpin dan status penugasan memakai respons dari alur penugasan pribadi.
 
 ## Catatan kontrak
 

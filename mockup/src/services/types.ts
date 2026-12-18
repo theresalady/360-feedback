@@ -1,15 +1,6 @@
 import type { IndividualReport } from '@/domain/analytics'
 import type { DashboardRatings } from '@/domain/dashboard'
-import type { Answers, AppSettings, AssessmentPeriod, Database, Employee, ID, Question, QuestionnaireVersion } from '@/types'
-
-export type PublicQuestionnaire = Pick<QuestionnaireVersion, 'id' | 'title' | 'questions' | 'scale'>
-
-export interface PublicFeedbackSubmission {
-  id: string
-  questionnaireId: ID
-  email: string
-  answers: Answers
-}
+import type { Answers, AppSettings, AssessmentPeriod, Database, Employee, ID, Question } from '@/types'
 
 export interface EmployeeInput {
   id?: ID
@@ -63,8 +54,6 @@ export interface MutationResult<T = undefined> {
 export interface DataService {
   load(): Promise<Database>
   reset(): Promise<Database>
-  loadPublicQuestionnaire(): Promise<PublicQuestionnaire | null>
-  submitPublicFeedback(input: PublicFeedbackSubmission): Promise<void>
   loadDashboardRatings(period: AssessmentPeriod, departmentId: ID | null): Promise<DashboardRatings | undefined>
 
   loadIndividualReport(leaderId: ID, periodId: ID): Promise<IndividualReport | null>

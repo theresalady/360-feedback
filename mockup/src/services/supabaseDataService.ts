@@ -4,7 +4,7 @@ import type { DashboardRatings } from '@/domain/dashboard'
 import { getSupabaseClient } from '@/lib/supabase'
 import type { AdminRole, Answers, AssessmentPeriod, Assignment, Database, Department, Employee, Question, QuestionnaireVersion } from '@/types'
 import { normaliseEmail, prepareEmployeeImport } from './employeeImport'
-import type { DataService, PublicQuestionnaire } from './types'
+import type { DataService } from './types'
 
 type EmployeeRow = {
   id: string
@@ -159,24 +159,6 @@ export function createSupabaseDataService(): DataService {
   }
 
   return {
-    async loadPublicQuestionnaire() {
-      const client = await getSupabaseClient()
-      const { data, error } = await client.rpc('get_public_questionnaire')
-      if (error) throw new Error(error.message)
-      return data as PublicQuestionnaire | null
-    },
-
-    async submitPublicFeedback({ id, questionnaireId, email, answers }) {
-      const client = await getSupabaseClient()
-      const { error } = await client.rpc('submit_public_feedback', {
-        p_submission_id: id,
-        p_questionnaire_version_id: questionnaireId,
-        p_email: email,
-        p_answers: answers,
-      })
-      if (error) throw new Error(error.message)
-    },
-
     async loadDashboardRatings(period, departmentId): Promise<DashboardRatings> {
       current()
       const client = await getSupabaseClient()

@@ -1,11 +1,10 @@
-import { buildAnswerSchema } from '@/components/questionnaire/schema'
 import { createSeedDatabase, SCHEMA_VERSION } from '@/data/seed'
 import { buildIndividualReport, getAssessmentCycle } from '@/domain/analytics'
 import { delay, uid } from '@/lib/utils'
 import type { Answers, Assignment, Database, Employee, ID } from '@/types'
 import { UNASSIGNED_DEPARTMENT } from './assignmentImport'
 import { isEmployeeEmail, normaliseEmail, prepareEmployeeImport } from './employeeImport'
-import type { AssignResult, DataService, EmployeeInput, ImportResult, PublicFeedbackSubmission } from './types'
+import type { AssignResult, DataService, EmployeeInput, ImportResult } from './types'
 
 /**
  * In-browser implementation of DataService for the prototype.
@@ -23,7 +22,6 @@ export const isDemoEmail = (email: string) =>
   [DEMO_ADMIN.email, 'hr.admin@arunika.example'].includes(normaliseEmail(email))
 
 const STORAGE_KEY = 'feedback360:demo-db'
-const PUBLIC_FEEDBACK_KEY = 'feedback360:public-responses'
 const LATENCY = 180
 
 function readStored(): Database | null {
@@ -104,24 +102,6 @@ export function createMockDataService(): DataService {
   }
 
   return {
-    async loadPublicQuestionnaire() {
-      return current().questionnaireVersions.find((version) => version.status === 'published') ?? null
-    },
-
-    async submitPublicFeedback(input) {
-      const version = current().questionnaireVersions.find((item) => item.status === 'published')
-      if (!version || version.id !== input.questionnaireId) throw new Error('QUESTIONNAIRE_CHANGED')
-      const email = input.email.trim()
-      if (email.length > 254 || !isEmployeeEmail(email)) throw new Error('INVALID_EMAIL')
-      const answers = buildAnswerSchema(version).strict().safeParse(input.answers)
-      if (!answers.success) throw new Error('INVALID_ANSWER')
-
-      const key = `${PUBLIC_FEEDBACK_KEY}:${input.id}`
-      if (localStorage.getItem(key) === null) {
-        localStorage.setItem(key, JSON.stringify({ ...input, email, answers: answers.data } satisfies PublicFeedbackSubmission))
-      }
-    },
-
     async loadDashboardRatings() {
       return undefined
     },

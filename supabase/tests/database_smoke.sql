@@ -2,6 +2,22 @@
 -- Temporary Auth fixtures and all test mutations are rolled back.
 begin;
 
+do $$
+begin
+  if not exists (
+    select 1 from public.employees
+    where id = '36000000-0000-4000-8000-000000002002'
+      and lower(email::text) = 'rafi@example.test' and status = 'active'
+  ) or not exists (
+    select 1 from public.assessment_periods
+    where id = '36000000-0000-4000-8000-000000003000' and status = 'active'
+  ) then
+    raise exception 'Missing or modified demo data for database_smoke.sql'
+      using hint = 'On an empty disposable project with all migrations applied, run supabase/seed.sql before this smoke test.';
+  end if;
+end;
+$$;
+
 insert into auth.users (id, email, is_anonymous, email_confirmed_at) values
   ('36000000-0000-4000-8000-000000004001', 'rafi@example.test', false, now()),
   ('36000000-0000-4000-8000-000000004002', 'orbit-viewer@example.test', false, now()),
@@ -13,14 +29,12 @@ insert into auth.users (id, email, is_anonymous, email_confirmed_at) values
 insert into public.hr_users values
   ('36000000-0000-4000-8000-000000004002', 'hr_viewer'),
   ('36000000-0000-4000-8000-000000004003', 'hr_admin');
+insert into public.public_feedback_responses (id, questionnaire_version_id, email, answers)
+values ('36000000-0000-4000-8000-000000005001', '36000000-0000-4000-8000-000000000100',
+  'form@example.test', '{}');
 
 set local role anon;
 do $$
-declare
-  questionnaire jsonb := public.get_public_questionnaire();
-  questionnaire_id uuid := (questionnaire->>'id')::uuid;
-  submission_id uuid := '36000000-0000-4000-8000-000000005001';
-  answers jsonb;
 begin
   assert not has_table_privilege('public.assignments', 'select');
   assert not has_table_privilege('public.responses', 'select');
@@ -30,23 +44,9 @@ begin
   assert not has_function_privilege('public.employee_sign_in(text)', 'execute');
   assert not has_function_privilege('public.import_feedback_assignments(jsonb)', 'execute');
   assert not has_function_privilege('public.import_feedback_mapping(jsonb,jsonb)', 'execute');
-  assert jsonb_array_length(questionnaire->'questions') = 10;
-  select jsonb_object_agg(q->>'id', case when q->>'type' = 'rating' then '4'::jsonb else '"Feedback publik"'::jsonb end)
-  into answers from jsonb_array_elements(questionnaire->'questions') q;
-  begin
-    perform public.submit_public_feedback(submission_id, questionnaire_id, 'invalid-email', answers);
-    raise exception 'Accepted an invalid email';
-  exception when raise_exception then
-    if sqlerrm <> 'INVALID_EMAIL' then raise; end if;
-  end;
-  begin
-    perform public.submit_public_feedback(submission_id, questionnaire_id, 'form@example.test', '{}');
-    raise exception 'Accepted incomplete public feedback';
-  exception when raise_exception then
-    if sqlerrm <> 'INVALID_ANSWER' then raise; end if;
-  end;
-  perform public.submit_public_feedback(submission_id, questionnaire_id, 'form@example.test', answers);
-  perform public.submit_public_feedback(submission_id, questionnaire_id, 'retry@example.test', answers);
+  assert not has_function_privilege('public.get_public_questionnaire()', 'execute');
+  assert not has_function_privilege('public.submit_public_feedback(uuid,uuid,text,jsonb)', 'execute');
+  assert not has_function_privilege('public.save_assessment(uuid,jsonb,boolean)', 'execute');
 end;
 $$;
 reset role;
@@ -56,7 +56,8 @@ select set_config('request.jwt.claims',
   '{"sub":"36000000-0000-4000-8000-000000004007","email":"rafi@example.test","role":"authenticated","is_anonymous":true}', true);
 do $$ begin
   assert orbit_private.current_employee_id() is null;
-  assert not has_function_privilege('public.employee_sign_in(text)', 'execute');
+  assert not has_function_privilege('public.employee_sign_in(text)', 'execute'),
+    'Verified employee sign-in migration must revoke the legacy employee_sign_in RPC.';
   assert (select count(*) = 0 from public.public_feedback_responses);
 end $$;
 
@@ -76,7 +77,9 @@ select set_config('request.jwt.claims',
   '{"sub":"36000000-0000-4000-8000-000000004001","role":"authenticated","is_anonymous":false}', true);
 do $$
 begin
-  assert orbit_private.current_employee_id() = '36000000-0000-4000-8000-000000002002';
+  assert orbit_private.current_employee_id() = '36000000-0000-4000-8000-000000002002',
+    'Verified Rafi fixture did not resolve to the active Rafi employee.';
+  assert not has_function_privilege('public.submit_public_feedback(uuid,uuid,text,jsonb)', 'execute');
   assert (select count(*) = 0 from public.public_feedback_responses);
   assert (select count(*) = 2 from public.assignment_overview);
   assert (select answered_count = 2 from public.assignment_overview
@@ -156,7 +159,8 @@ select set_config('request.jwt.claims',
   '{"sub":"36000000-0000-4000-8000-000000004003","role":"authenticated","is_anonymous":false}', true);
 do $$
 begin
-  assert to_regprocedure('public.results_raw_responses(uuid)') is null;
+  assert to_regprocedure('public.results_raw_responses(uuid)') is null,
+    'Anonymous feedback reports migration must remove the legacy raw responses RPC.';
   assert (select count(*) = 0 from public.responses);
   perform public.reopen_assessment('36000000-0000-4000-8000-000000003101');
   assert (public.results_overview()->>'responses')::int = 3;

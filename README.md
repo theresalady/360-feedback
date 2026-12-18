@@ -16,6 +16,4 @@ Setelah login HR, buka **Employees → Import** atau **Assignments → Upload Ex
 
 **Executive dashboard** menampilkan hasil agregat dari Supabase untuk periode aktif, atau periode terakhir jika semuanya sudah ditutup.
 
-Bagikan URL aplikasi dengan akhiran `/#/feedback` untuk mengumpulkan respons publik. Peserta memasukkan email, mengisi kuesioner, dan mengirim respons. [Panduan formulir publik](supabase/README.md#formulir-publik).
-
-Karyawan membuka penugasan pribadi lewat tab **Employee** dan tautan yang dikirim ke email. [Panduan setup login karyawan](supabase/README.md#2-uji-dengan-data-fiktif).
+Bagikan URL aplikasi dengan akhiran `/#/employee/assessments`. Peserta memasukkan email kantor di tab **Employee**, lalu membuka tautan masuk dari inbox untuk mengakses penugasan pribadi. [Panduan setup login karyawan](supabase/README.md#2-uji-dengan-data-fiktif).

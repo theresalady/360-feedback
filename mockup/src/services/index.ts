@@ -6,7 +6,6 @@ export const defaultDataSource = import.meta.env.VITE_DATA_SOURCE === 'supabase'
 const DEMO_SESSION_KEY = 'feedback360:demo'
 const mockService = createMockDataService()
 const supabaseService = createSupabaseDataService()
-export const publicFeedbackService = defaultDataSource === 'mock' ? mockService : supabaseService
 
 function readDemoSession() {
   try {
