@@ -26,7 +26,6 @@ function EmployeeForm() {
   const db = useDb()
   const navigate = useNavigate()
   const [notFound, setNotFound] = useState(false)
-  const [sentTo, setSentTo] = useState('')
   const { register, handleSubmit, setValue, formState } = useForm<z.infer<typeof employeeSchema>>({ resolver: zodResolver(employeeSchema), defaultValues: { email: '' } })
 
   const demoAccounts = useMemo(() => {
@@ -42,7 +41,9 @@ function EmployeeForm() {
     try {
       const employee = await dataService.requestAccess(email)
       if (dataSource === 'supabase') {
-        setSentTo(email)
+        await appStore.load()
+        if (!appStore.getState().sessionEmployeeId) return setNotFound(true)
+        navigate('/employee/assessments')
         return
       }
       if (!employee) return setNotFound(true)
@@ -55,26 +56,19 @@ function EmployeeForm() {
 
   return (
     <div className="space-y-4">
-      {sentTo ? (
-        <p role="status" className="rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-900">
-          Open the sign-in link sent to {sentTo}.
-        </p>
-      ) : db.employeeAccessDenied && (
+      {db.employeeAccessDenied && (
         <p role="alert" className="text-sm text-red-700">This email is not registered as an active employee. Contact HR.</p>
       )}
       <form onSubmit={onSubmit} noValidate className="space-y-4">
         <FormField label="Company email" htmlFor="email" error={formState.errors.email?.message ?? (notFound ? 'This email is not registered. Contact HR.' : undefined)}>
           <div className="relative">
             <Mail className="pointer-events-none absolute left-3 top-3 h-4 w-4 text-slate-500" aria-hidden="true" />
-            <Input id="email" type="email" autoComplete="email" inputMode="email" placeholder="nama@arunika.example" className="pl-9" aria-invalid={Boolean(formState.errors.email) || notFound} {...register('email', { onChange: () => {
-              setNotFound(false)
-              setSentTo('')
-            } })} />
+            <Input id="email" type="email" autoComplete="email" inputMode="email" placeholder="nama@arunika.example" className="pl-9" aria-invalid={Boolean(formState.errors.email) || notFound} {...register('email', { onChange: () => setNotFound(false) })} />
           </div>
         </FormField>
         <Button type="submit" className="w-full" disabled={formState.isSubmitting}>
           {formState.isSubmitting ? <Loader2 className="animate-spin" /> : null}
-          {dataSource === 'supabase' ? 'Email me a sign-in link' : 'Continue'} <ArrowRight />
+          Continue <ArrowRight />
         </Button>
       </form>
       {dataSource === 'mock' && (
@@ -170,7 +164,7 @@ export function LoginPage() {
         <Card className="mt-4">
           <CardContent className="p-6">
             <TabsContent value="employee" className="mt-0">
-              <p className="mb-4 text-sm text-slate-600">Enter your company email to get a sign-in link and open your assigned assessments.</p>
+              <p className="mb-4 text-sm text-slate-600">Enter your company email to open your assigned assessments.</p>
               <EmployeeForm />
             </TabsContent>
             <TabsContent value="admin" className="mt-0">

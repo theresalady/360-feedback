@@ -53,14 +53,16 @@ Jika konfirmasi impor menampilkan `function public.import_assignments(uuid, json
 
    Gunakan `hr_viewer` untuk akun uji Viewer.
 
-4. Untuk login karyawan, masukkan alamat email yang sama di **Employees** dan **Authentication → Users**. Pakai alamat yang bisa menerima email. Tambahkan `http://127.0.0.1:5174/` ke **Authentication → URL Configuration → Redirect URLs** untuk pengujian lokal dan tambahkan URL dasar GitHub Pages untuk deployment.
-5. Buka tab **Employee**, masukkan email karyawan, lalu buka tautan masuk dari inbox. Untuk mengirim ke alamat di luar tim proyek Supabase, konfigurasi [custom SMTP](https://supabase.com/docs/guides/auth/auth-smtp).
+4. Deploy Edge Function login karyawan: `supabase functions deploy employee-login --no-verify-jwt`. Function ini membuat akun Auth saat login pertama, jadi karyawan tidak perlu didaftarkan manual di **Authentication → Users**.
+5. Buka tab **Employee**, masukkan email karyawan aktif, lalu klik **Continue**. Login langsung terjadi tanpa email dan tanpa password.
+
+   > Catatan keamanan: tidak ada verifikasi kepemilikan email. Siapa pun yang tahu email karyawan bisa login sebagai karyawan itu. Akun HR tetap ditolak lewat jalur ini.
 
 ## 3. Siapkan master data produksi
 
 1. Buat departemen resmi dan daftarkan akun HR yang berwenang. Migration produksi hanya mengisi kuesioner awal dan pengaturan default.
 2. Unggah Mapping 360 Feedback dari halaman **Assignments**. Saat dikonfirmasi, baris dengan `Nama` dan `Email` baru menambah karyawan ke departemen **Unassigned**. Untuk evaluator yang hanya tercantum sebagai nama, siapkan nama dan emailnya di **Employees** atau tambahkan baris `Nama` dan `Email` di workbook. Penugasan pertama membuat siklus dengan kuesioner terbaru atau memakai siklus aktif yang sudah ada.
-3. Sebelum memakai data sungguhan, validasi alur Auth dan Data API di proyek pengujian. Login karyawan memakai tautan Supabase Auth dan mencocokkan email terverifikasi dengan data karyawan aktif.
+3. Sebelum memakai data sungguhan, validasi alur Auth dan Data API di proyek pengujian. Login karyawan memakai Edge Function `employee-login` dan mencocokkan email dengan data karyawan aktif, tanpa verifikasi inbox.
 
 ## Akses peserta
 

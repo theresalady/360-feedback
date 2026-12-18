@@ -58,7 +58,7 @@ export interface DataService {
 
   loadIndividualReport(leaderId: ID, periodId: ID): Promise<IndividualReport | null>
 
-  /** Passwordless access. Mock: lookup by email. Supabase: email sign-in link. */
+  /** Passwordless access. Mock: lookup by email. Supabase: signs in directly via the employee-login Edge Function (session is then read by load()). */
   requestAccess(email: string): Promise<Employee | null>
 
   /** HR sign-in with email and password. */

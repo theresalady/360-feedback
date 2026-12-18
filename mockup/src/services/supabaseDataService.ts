@@ -196,11 +196,17 @@ export function createSupabaseDataService(): DataService {
 
     async requestAccess(email) {
       const client = await getSupabaseClient()
-      const { error } = await client.auth.signInWithOtp({
-        email: normaliseEmail(email),
-        options: { shouldCreateUser: false, emailRedirectTo: window.location.origin + window.location.pathname },
+      await client.auth.signOut({ scope: 'local' })
+      const { data, error } = await client.functions.invoke<{ token_hash: string }>('employee-login', {
+        body: { email: normaliseEmail(email) },
       })
-      if (error) throw error
+      if (error) {
+        const status = (error as { context?: Response }).context?.status
+        if (status === 404 || status === 403) return null
+        throw error
+      }
+      const { error: verifyError } = await client.auth.verifyOtp({ token_hash: data!.token_hash, type: 'email' })
+      if (verifyError) throw verifyError
       return null
     },
 
