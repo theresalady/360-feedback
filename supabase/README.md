@@ -23,6 +23,7 @@ Implementasi ini mengikuti dokumen 01–06 di [docs](../docs). Proyek memiliki s
    | 11 | [20261218001100_public_feedback.sql](migrations/20261218001100_public_feedback.sql) | Kuesioner dan pengiriman respons publik |
    | 12 | [20261218001200_disable_public_feedback.sql](migrations/20261218001200_disable_public_feedback.sql) | Menutup akses ke formulir publik |
    | 13 | [20261218001300_direct_employee_sign_in.sql](migrations/20261218001300_direct_employee_sign_in.sql) | Login karyawan langsung dengan email, tanpa inbox |
+   | 14 | [20261218001400_assignment_relationships.sql](migrations/20261218001400_assignment_relationships.sql) | Relasi kerja pada assignment dan pengisian relasi lama lewat impor ulang |
 
 4. Jalankan pemeriksaan berikut. Hasil yang diharapkan adalah versi 1 dengan 10 pertanyaan, tujuh rating dan tiga teks.
 
@@ -62,8 +63,10 @@ Jika konfirmasi impor menampilkan `function public.import_assignments(uuid, json
 ## 3. Siapkan master data produksi
 
 1. Buat departemen resmi dan daftarkan akun HR yang berwenang. Migration produksi hanya mengisi kuesioner awal dan pengaturan default.
-2. Unggah Mapping 360 Feedback dari halaman **Assignments**. Saat dikonfirmasi, baris dengan `Nama` dan `Email` baru menambah karyawan ke departemen **Unassigned**. Untuk evaluator yang hanya tercantum sebagai nama, siapkan nama dan emailnya di **Employees** atau tambahkan baris `Nama` dan `Email` di workbook. Penugasan pertama membuat siklus dengan kuesioner terbaru atau memakai siklus aktif yang sudah ada.
+2. Unggah Mapping 360 Feedback dari halaman **Assignments**. Karyawan di kolom `Nama` dan `Email` mengisi assessment untuk orang-orang di kolom `Superior`, `Direct Reports`, dan `Peers` pada barisnya. Saat dikonfirmasi, baris dengan `Nama` dan `Email` baru menambah karyawan ke departemen **Unassigned**. Untuk nama di kolom relasi yang belum terdaftar, siapkan nama dan emailnya di **Employees** atau tambahkan baris `Nama` dan `Email` di workbook. Penugasan pertama membuat siklus dengan kuesioner terbaru atau memakai siklus aktif yang sudah ada.
 3. Sebelum memakai data sungguhan, validasi alur Auth dan Data API di proyek pengujian. Login karyawan memakai anonymous session dan RPC `employee_sign_in` yang mencocokkan email dengan data karyawan aktif, tanpa verifikasi inbox.
+
+Setelah menerapkan migration 14 dan memperbarui frontend, unggah ulang workbook Mapping 360 Feedback yang asli untuk membuat assignment yang belum ada dan memperbarui relasi pada siklus aktif. Tinjau pratinjau dan konfirmasi impor. Assignment yang sudah ada mempertahankan status dan jawabannya.
 
 ## Akses peserta
 

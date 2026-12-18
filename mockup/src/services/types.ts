@@ -1,6 +1,6 @@
 import type { IndividualReport } from '@/domain/analytics'
 import type { DashboardRatings } from '@/domain/dashboard'
-import type { Answers, AppSettings, AssessmentPeriod, Database, Employee, ID, Question } from '@/types'
+import type { Answers, AppSettings, AssessmentPeriod, Database, Employee, EvaluateeRelationship, ID, Question } from '@/types'
 
 export interface EmployeeInput {
   id?: ID
@@ -35,11 +35,12 @@ export interface AssignResult {
 
 export interface FeedbackMappingInput {
   newEmployees: Array<Pick<Employee, 'name' | 'email'>>
-  assignments: Array<{ evaluatorEmail: string; evaluateeEmail: string }>
+  assignments: Array<{ evaluatorEmail: string; evaluateeEmail: string; relationship: EvaluateeRelationship }>
 }
 
 export interface FeedbackMappingResult extends AssignResult {
   employeesCreated: number
+  relationshipsUpdated: number
 }
 
 export interface MutationResult<T = undefined> {

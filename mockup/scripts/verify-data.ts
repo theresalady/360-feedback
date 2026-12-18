@@ -3,6 +3,7 @@
  * Run with: npm run verify:data
  */
 import { createSeedDatabase } from '../src/data/seed'
+import { readAssignmentImport } from '../src/services/assignmentImport'
 import {
   buildInsights, competencyStats, completionByEvaluatorDepartment, completionStats, departmentSummaries,
   filterAssignments, formatScore, getActivePeriod, getVersionForPeriod, leaderSummaries, overallScore,
@@ -17,6 +18,12 @@ const assignments = filterAssignments(db, { periodId: period.id })
 const completion = completionStats(assignments)
 const stats = competencyStats(assignments, questions)
 const leaders = leaderSummaries(db, assignments, questions)
+const [evaluator, superior, directReport, peer] = db.employees
+const mapping = readAssignmentImport([{
+  Nama: evaluator.name, Email: evaluator.email, Superior: superior.name,
+  'Direct Reports 1': directReport.name, 'Peers 1': peer.name,
+}], db.employees, [{ evaluatorId: evaluator.id, evaluateeId: superior.id, relationship: 'direct_report' }])
+const mappedAssignments = mapping.kind === 'mapping' ? mapping.preview.assignments : []
 
 const checks: Array<[string, unknown, unknown]> = [
   ['employees', db.employees.length, 48],
@@ -33,6 +40,10 @@ const checks: Array<[string, unknown, unknown]> = [
   ['competency ratings', totalRatings(stats), 420],
   ['unique emails', new Set(db.employees.map((e) => e.email)).size, 48],
   ['no duplicate assignments', new Set(db.assignments.map((a) => `${a.periodId}|${a.evaluatorId}|${a.evaluateeId}`)).size, db.assignments.length],
+  ['the employee on the mapping row evaluates all three listed people', mappedAssignments.filter((a) => a.evaluatorEmail === evaluator.email).length, 3],
+  ['mapping updates the relationship on an existing assignment', mappedAssignments.find((a) => a.evaluateeEmail === superior.email && a.updatesExisting)?.relationship, 'superior'],
+  ['mapping identifies the evaluator’s direct report', mappedAssignments.find((a) => a.evaluateeEmail === directReport.email)?.relationship, 'direct_report'],
+  ['mapping identifies the evaluator’s peer', mappedAssignments.find((a) => a.evaluateeEmail === peer.email)?.relationship, 'peer'],
 ]
 let failed = 0
 for (const [name, actual, expected] of checks) {

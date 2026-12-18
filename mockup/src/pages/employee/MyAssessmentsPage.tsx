@@ -8,7 +8,7 @@ import { Card, CardContent } from '@/components/ui/card'
 import { Progress } from '@/components/ui/progress'
 import { answerProgress, completionStats, formatPercent, getVersionForPeriod } from '@/domain/analytics'
 import { formatDate } from '@/lib/utils'
-import type { AssignmentStatus } from '@/types'
+import type { AssignmentStatus, EvaluateeRelationship } from '@/types'
 import { useEmployeeSession } from './useEmployeeSession'
 
 const ACTION: Record<AssignmentStatus, string> = {
@@ -17,6 +17,11 @@ const ACTION: Record<AssignmentStatus, string> = {
   completed: 'View Submitted Assessment',
 }
 const ORDER: Record<AssignmentStatus, number> = { in_progress: 0, not_started: 1, completed: 2 }
+const RELATIONSHIP: Record<EvaluateeRelationship, string> = {
+  peer: 'Peer · Rekan kerja setingkat',
+  superior: 'Superior · Atasan kamu',
+  direct_report: 'Direct Report · Melapor langsung ke kamu',
+}
 
 export function MyAssessmentsPage() {
   const { db, employee, period, assignments } = useEmployeeSession()
@@ -78,7 +83,9 @@ export function MyAssessmentsPage() {
             {sorted.map((a) => {
               const person = db.employees.find((e) => e.id === a.evaluateeId)
               if (!person) return null
-              const dept = db.departments.find((d) => d.id === person.departmentId)?.name
+              const relationship = a.relationship ?? (
+                employee.managerId === person.id ? 'superior' : person.managerId === employee.id ? 'direct_report' : null
+              )
               const progress = answerProgress(version, a.answers)
               return (
                 <li key={a.id}>
@@ -88,7 +95,7 @@ export function MyAssessmentsPage() {
                       <div className="min-w-[180px] flex-1">
                         <p className="font-semibold text-slate-900">{person.name}</p>
                         <p className="text-sm text-slate-600">
-                          {person.position} · {dept}
+                          {relationship ? RELATIONSHIP[relationship] : 'Relasi kerja belum ditentukan'}
                         </p>
                         <div className="mt-2 flex flex-wrap items-center gap-2">
                           <AssignmentStatusBadge status={a.status} />

@@ -99,7 +99,7 @@ Follow the [repository deployment instructions](../README.md). The workflow at t
 1. Apply the [Supabase migrations](../supabase/README.md) and create an HR account and departments.
 2. For local development, copy `.env.example` to `.env.local`. Set `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`, and `VITE_DATA_SOURCE=supabase`.
 3. Sign in as HR. In **Employees → Import**, download the template or use the columns `Name`, `Email`, `Position`, `Department`, and `Is Leader`. Existing employees are matched by email regardless of case. Blank positions keep the current value or default to `Staff` for new employees. Invalid rows are listed by spreadsheet row number.
-4. In **Assignments → Upload Excel / CSV**, use the Mapping 360 Feedback template. The download fills in `Nama` and `Email` for active evaluated leaders. Fill `Superior`, `Direct Reports 1–8`, and `Peers 1–24` with one evaluator name or email per cell. Review the matches and skipped cells before confirming. The existing `Evaluator Email` and `Evaluatee Email` format is also supported.
+4. In **Assignments → Upload Excel / CSV**, use the Mapping 360 Feedback template. `Nama` and `Email` identify the evaluator who will fill out the assessments. Fill `Superior`, `Direct Reports 1–8`, and `Peers 1–24` with the people they should assess, one name or email per cell. Review the matches and skipped cells before confirming. The existing `Evaluator Email` and `Evaluatee Email` format is also supported.
 
 Use **Individual results → Download all results** for one Excel workbook with the current cycle’s employee summaries, competency scores, and anonymous comments. The summary includes employees without assignments. Scores and comments follow the individual report’s anonymity threshold.
 

@@ -65,6 +65,8 @@ export interface QuestionnaireVersion {
 }
 
 export type AssignmentStatus = 'not_started' | 'in_progress' | 'completed'
+/** The evaluatee's relationship to the evaluator. */
+export type EvaluateeRelationship = 'peer' | 'superior' | 'direct_report'
 
 /** questionId → 1–5 for rating questions, free text for text questions. */
 export type Answers = Record<ID, number | string>
@@ -74,6 +76,7 @@ export interface Assignment {
   periodId: ID
   evaluatorId: ID
   evaluateeId: ID
+  relationship?: EvaluateeRelationship | null
   status: AssignmentStatus
   answers: Answers
   startedAt: string | null

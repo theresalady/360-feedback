@@ -30,6 +30,7 @@ type AssignmentRow = {
   period_id: string
   evaluator_id: string
   evaluatee_id: string
+  relationship?: Assignment['relationship']
   status: Assignment['status']
   started_at: string | null
   submitted_at: string | null
@@ -76,7 +77,7 @@ type ResponseRow = {
 
 const employeeColumns = 'id,name,email,position,department_id,is_leader,status'
 const periodColumns = 'id,name,start_date,deadline,status,questionnaire_version_id'
-const assignmentColumns = 'id,period_id,evaluator_id,evaluatee_id,status,started_at,submitted_at,reopened_at'
+const assignmentColumns = 'id,period_id,evaluator_id,evaluatee_id,relationship,status,started_at,submitted_at,reopened_at'
 
 const toEmployee = (row: EmployeeRow): Employee => ({
   id: row.id, name: row.name, email: row.email, position: row.position,
@@ -91,6 +92,7 @@ const toPeriod = (row: PeriodRow): AssessmentPeriod => ({
 
 const toAssignment = (row: AssignmentRow): Assignment => ({
   id: row.id, periodId: row.period_id, evaluatorId: row.evaluator_id, evaluateeId: row.evaluatee_id,
+  relationship: row.relationship,
   status: row.status, startedAt: row.started_at, submittedAt: row.submitted_at, reopenedAt: row.reopened_at,
   updatedAt: null, answers: {},
 })
@@ -379,8 +381,8 @@ export function createSupabaseDataService(): DataService {
       const client = await getSupabaseClient()
       const { data, error } = await client.rpc('import_feedback_mapping', {
         p_employees: newEmployees,
-        p_pairs: assignments.map(({ evaluatorEmail, evaluateeEmail }) => ({
-          evaluator_email: evaluatorEmail, evaluatee_email: evaluateeEmail,
+        p_pairs: assignments.map(({ evaluatorEmail, evaluateeEmail, relationship }) => ({
+          evaluator_email: evaluatorEmail, evaluatee_email: evaluateeEmail, relationship,
         })),
       })
       if (error) throw new Error(error.message)
@@ -390,6 +392,8 @@ export function createSupabaseDataService(): DataService {
         employees_created: number
         period: PeriodRow | null
         assignments: AssignmentRow[]
+        assignments_created: number
+        relationships_updated: number
         duplicates: number
         invalid: number
       }
@@ -403,7 +407,10 @@ export function createSupabaseDataService(): DataService {
       }
       return {
         db,
-        result: { created: imported.assignments.length, employeesCreated: imported.employees_created, duplicates: imported.duplicates, invalid: imported.invalid },
+        result: {
+          created: imported.assignments_created, employeesCreated: imported.employees_created,
+          relationshipsUpdated: imported.relationships_updated, duplicates: imported.duplicates, invalid: imported.invalid,
+        },
       }
     },
 

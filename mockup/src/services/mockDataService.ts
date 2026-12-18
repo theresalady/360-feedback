@@ -61,13 +61,15 @@ export function createMockDataService(): DataService {
     return commit({ ...state, assignments: state.assignments.map((a) => (a.id === id ? fn(a) : a)) })
   }
 
-  const assign = (state: Database, pairs: Array<Pick<Assignment, 'evaluatorId' | 'evaluateeId'>>) => {
+  const assign = (state: Database, pairs: Array<Pick<Assignment, 'evaluatorId' | 'evaluateeId' | 'relationship'>>) => {
     let cycle = getAssessmentCycle(state.periods)
     if (cycle && cycle.status !== 'active') throw new Error('Assessments are closed.')
     const ids = new Set(state.employees.map((e) => e.id))
     const valid = pairs.filter(({ evaluatorId, evaluateeId }) =>
       evaluatorId !== evaluateeId && ids.has(evaluatorId) && ids.has(evaluateeId))
-    const result: AssignResult = { created: 0, duplicates: 0, invalid: pairs.length - valid.length }
+    const result: AssignResult & { relationshipsUpdated: number } = {
+      created: 0, duplicates: 0, invalid: pairs.length - valid.length, relationshipsUpdated: 0,
+    }
     if (!valid.length) return { db: state, result }
 
     if (!cycle) {
@@ -80,23 +82,29 @@ export function createMockDataService(): DataService {
       }
     }
     const periodId = cycle.id
-    const existing = new Set(state.assignments.filter((a) => a.periodId === periodId).map((a) => `${a.evaluatorId}|${a.evaluateeId}`))
-    const created: Assignment[] = []
-    for (const { evaluatorId, evaluateeId } of valid) {
+    const existing = new Map(state.assignments.filter((a) => a.periodId === periodId).map((a) => [`${a.evaluatorId}|${a.evaluateeId}`, a]))
+    for (const { evaluatorId, evaluateeId, relationship } of valid) {
       const key = `${evaluatorId}|${evaluateeId}`
-      if (existing.has(key)) {
+      const assignment = existing.get(key)
+      if (assignment && relationship && assignment.relationship !== relationship) {
+        existing.set(key, { ...assignment, relationship })
+        result.relationshipsUpdated += 1
+      } else if (assignment) {
         result.duplicates += 1
       } else {
-        existing.add(key)
         result.created += 1
-        created.push({
-          id: uid('asg'), periodId, evaluatorId, evaluateeId, status: 'not_started', answers: {},
+        existing.set(key, {
+          id: uid('asg'), periodId, evaluatorId, evaluateeId, relationship, status: 'not_started', answers: {},
           startedAt: null, updatedAt: null, submittedAt: null, reopenedAt: null,
         })
       }
     }
     return {
-      db: { ...state, periods: state.periods.length ? state.periods : [cycle], assignments: [...state.assignments, ...created] },
+      db: {
+        ...state,
+        periods: state.periods.length ? state.periods : [cycle],
+        assignments: [...state.assignments.filter((a) => a.periodId !== periodId), ...existing.values()],
+      },
       result,
     }
   }
@@ -285,8 +293,8 @@ export function createMockDataService(): DataService {
         ...state,
         departments: added.length && !existingDepartment ? [...state.departments, department] : state.departments,
         employees: [...state.employees, ...added],
-      }, assignments.map(({ evaluatorEmail, evaluateeEmail }) => ({
-        evaluatorId: activeId(evaluatorEmail), evaluateeId: activeId(evaluateeEmail),
+      }, assignments.map(({ evaluatorEmail, evaluateeEmail, relationship }) => ({
+        evaluatorId: activeId(evaluatorEmail), evaluateeId: activeId(evaluateeEmail), relationship,
       })))
       return { db: commit(next), result: { ...result, employeesCreated: added.length } }
     },

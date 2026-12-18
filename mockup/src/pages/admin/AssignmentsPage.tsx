@@ -23,11 +23,17 @@ import type { Assignment } from '@/types'
 const PAGE_SIZE = 8
 const evaluatorColumns = 'grid grid-cols-[minmax(0,1fr)_auto_1rem] items-center gap-3 px-4 sm:grid-cols-[minmax(0,1fr)_7rem_9rem_1rem] sm:gap-4 sm:px-5'
 
-type SaveResult = AssignResult & { employeesCreated?: number }
+type SaveResult = AssignResult & { employeesCreated?: number; relationshipsUpdated?: number }
 type AssignmentPanel = 'details' | 'add' | 'manual' | 'remove'
 
 const describe = (r: SaveResult) =>
-  [`${r.created} assignments created`, r.employeesCreated ? `${r.employeesCreated} employees added` : null, r.duplicates ? `${r.duplicates} duplicate${r.duplicates === 1 ? '' : 's'} skipped` : null, r.invalid ? `${r.invalid} invalid` : null].filter(Boolean).join(' · ')
+  [
+    `${r.created} assignments created`,
+    r.relationshipsUpdated ? `${r.relationshipsUpdated} existing assignments updated` : null,
+    r.employeesCreated ? `${r.employeesCreated} employees added` : null,
+    r.duplicates ? `${r.duplicates} duplicate${r.duplicates === 1 ? '' : 's'} skipped` : null,
+    r.invalid ? `${r.invalid} invalid` : null,
+  ].filter(Boolean).join(' · ')
 
 export function AssignmentsPage() {
   const db = useDb()
@@ -92,7 +98,7 @@ export function AssignmentsPage() {
     setBusy(key)
     try {
       const result = await save()
-      if (result.created || result.employeesCreated) toast.success(key === 'mapping' ? 'Mapping saved' : 'Assignments saved', { description: describe(result) })
+      if (result.created || result.employeesCreated || result.relationshipsUpdated) toast.success(key === 'mapping' ? 'Mapping saved' : 'Assignments saved', { description: describe(result) })
       else toast.info('No new assignments were created', { description: describe(result) })
       onDone?.()
     } catch (e) {
@@ -134,8 +140,8 @@ export function AssignmentsPage() {
       ...Object.fromEntries(Array.from({ length: 8 }, (_, i) => [`Direct Reports ${i + 1}`, ''])),
       ...Object.fromEntries(Array.from({ length: 24 }, (_, i) => [`Peers ${i + 1}`, ''])),
     }
-    const evaluatees = candidates.filter((employee) => employee.isLeader)
-    const rows = evaluatees.map(({ name, email }, i) => ({ No: i + 1, Nama: name, Email: email, ...relationshipColumns }))
+    const evaluators = candidates.filter((employee) => employee.isLeader)
+    const rows = evaluators.map(({ name, email }, i) => ({ No: i + 1, Nama: name, Email: email, ...relationshipColumns }))
     return exportWorkbook('360-feedback-mapping-template', [{
       name: MAPPING_SHEET_NAME,
       rows: rows.length ? rows : [{ No: 1, Nama: '', Email: '', ...relationshipColumns }],
@@ -178,11 +184,11 @@ export function AssignmentsPage() {
         <CardHeader className="space-y-1 p-0">
           <CardTitle className="text-base">Import mapping</CardTitle>
           <CardDescription>
-            Use the Mapping 360 Feedback template to add employees and their assignments.
+            List who each employee needs to assess in the Superior, Direct Reports, and Peers columns.
           </CardDescription>
           {candidates.length === 0 && (
             <p className="text-sm text-slate-600">
-              Add evaluators with their name and email in the workbook’s Nama and Email columns.
+              Add employee names and email addresses in the workbook’s Nama and Email columns.
             </p>
           )}
         </CardHeader>
@@ -277,7 +283,7 @@ export function AssignmentsPage() {
           <DialogContent className="max-h-[90dvh] max-w-3xl overflow-y-auto">
             <DialogHeader>
               <DialogTitle>Review 360 Feedback mapping</DialogTitle>
-              <DialogDescription>Each listed evaluator will assess the employee identified by email on their spreadsheet row.</DialogDescription>
+              <DialogDescription>The employee on each row assesses the people listed in the Superior, Direct Reports, and Peers columns. Existing assignments keep their answers when their relationship is updated.</DialogDescription>
             </DialogHeader>
             <p className="text-sm font-medium text-slate-900">{mapping.assignments.length} ready to import · {mapping.skipped.length} skipped</p>
             {mapping.newEmployees.length > 0 && (
@@ -292,12 +298,13 @@ export function AssignmentsPage() {
               <div className="max-h-64 overflow-auto rounded-md border">
                 <Table>
                   <TableHeader>
-                    <TableRow><TableHead>Row</TableHead><TableHead>Evaluator</TableHead><TableHead>Evaluates</TableHead><TableHead>Column</TableHead></TableRow>
+                    <TableRow><TableHead>Row</TableHead><TableHead>Evaluator</TableHead><TableHead>Evaluates</TableHead><TableHead>Column</TableHead><TableHead>Action</TableHead></TableRow>
                   </TableHeader>
                   <TableBody>
-                    {mapping.assignments.map(({ row, column, evaluatorName, evaluateeName }) => (
+                    {mapping.assignments.map(({ row, column, evaluatorName, evaluateeName, updatesExisting }) => (
                       <TableRow key={`${row}:${column}`}>
                         <TableCell>{row}</TableCell><TableCell>{evaluatorName}</TableCell><TableCell>{evaluateeName}</TableCell><TableCell>{column}</TableCell>
+                        <TableCell>{updatesExisting ? 'Update relationship' : 'Create assignment'}</TableCell>
                       </TableRow>
                     ))}
                   </TableBody>
