@@ -18,9 +18,9 @@ const ACTION: Record<AssignmentStatus, string> = {
 }
 const ORDER: Record<AssignmentStatus, number> = { in_progress: 0, not_started: 1, completed: 2 }
 const RELATIONSHIP: Record<EvaluateeRelationship, string> = {
-  peer: 'Peer · Rekan kerja setingkat',
-  superior: 'Superior · Atasan kamu',
-  direct_report: 'Direct Report · Melapor langsung ke kamu',
+  peer: 'Peer',
+  superior: 'Superior',
+  direct_report: 'Direct Report',
 }
 
 export function MyAssessmentsPage() {
