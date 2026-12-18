@@ -77,7 +77,8 @@ type ResponseRow = {
 
 const employeeColumns = 'id,name,email,position,department_id,is_leader,status'
 const periodColumns = 'id,name,start_date,deadline,status,questionnaire_version_id'
-const assignmentColumns = 'id,period_id,evaluator_id,evaluatee_id,relationship,status,started_at,submitted_at,reopened_at'
+// Older databases can return assignments before the optional relationship column is installed.
+const assignmentColumns = '*'
 
 const toEmployee = (row: EmployeeRow): Employee => ({
   id: row.id, name: row.name, email: row.email, position: row.position,
@@ -201,13 +202,15 @@ export function createSupabaseDataService(): DataService {
       await client.auth.signOut({ scope: 'local' })
       const { error: anonError } = await client.auth.signInAnonymously()
       if (anonError) throw anonError
-      const { error } = await client.rpc('employee_sign_in', { p_email: normaliseEmail(email) })
+      const { data, error } = await client.rpc('employee_sign_in', { p_email: normaliseEmail(email) })
       if (error) {
         await client.auth.signOut({ scope: 'local' })
         if (error.message.includes('NOT_REGISTERED')) return null
         throw new Error(error.message)
       }
-      return null
+      const profile = data as { id?: string } | null
+      if (!profile?.id) throw new Error('Employee sign-in did not return a profile. Please try again.')
+      return { id: profile.id }
     },
 
     async adminSignIn(email, password) {
@@ -379,6 +382,11 @@ export function createSupabaseDataService(): DataService {
     async importFeedbackMapping({ newEmployees, assignments }) {
       current()
       const client = await getSupabaseClient()
+      if (assignments.length > 0) {
+        const { error } = await client.from('assignments').select('relationship').limit(0)
+        if (error?.code === '42703') throw new Error('Apply migration 14 (Assignment relationships) in Supabase before importing this mapping.')
+        if (error) throw new Error(error.message)
+      }
       const { data, error } = await client.rpc('import_feedback_mapping', {
         p_employees: newEmployees,
         p_pairs: assignments.map(({ evaluatorEmail, evaluateeEmail, relationship }) => ({
@@ -408,8 +416,8 @@ export function createSupabaseDataService(): DataService {
       return {
         db,
         result: {
-          created: imported.assignments_created, employeesCreated: imported.employees_created,
-          relationshipsUpdated: imported.relationships_updated, duplicates: imported.duplicates, invalid: imported.invalid,
+          created: imported.assignments_created ?? imported.assignments.length, employeesCreated: imported.employees_created,
+          relationshipsUpdated: imported.relationships_updated ?? 0, duplicates: imported.duplicates, invalid: imported.invalid,
         },
       }
     },

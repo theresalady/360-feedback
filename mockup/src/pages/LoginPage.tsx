@@ -40,13 +40,15 @@ function EmployeeForm() {
     setNotFound(false)
     try {
       const employee = await dataService.requestAccess(email)
+      if (!employee) return setNotFound(true)
       if (dataSource === 'supabase') {
         await appStore.load()
-        if (!appStore.getState().sessionEmployeeId) return setNotFound(true)
+        const { status, sessionEmployeeId } = appStore.getState()
+        if (status === 'error') return
+        if (sessionEmployeeId !== employee.id) throw new Error('Could not load your employee session. Please sign in again.')
         navigate('/employee/assessments')
         return
       }
-      if (!employee) return setNotFound(true)
       appStore.signIn(employee.id)
       navigate('/employee/assessments')
     } catch (e) {

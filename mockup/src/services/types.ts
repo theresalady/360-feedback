@@ -60,7 +60,7 @@ export interface DataService {
   loadIndividualReport(leaderId: ID, periodId: ID): Promise<IndividualReport | null>
 
   /** Passwordless access. Mock: lookup by email. Supabase: anonymous session bound by employee_sign_in RPC (session is then read by load()). */
-  requestAccess(email: string): Promise<Employee | null>
+  requestAccess(email: string): Promise<Pick<Employee, 'id'> | null>
 
   /** HR sign-in with email and password. */
   adminSignIn(email: string, password: string): Promise<boolean>

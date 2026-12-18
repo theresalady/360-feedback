@@ -84,6 +84,7 @@ export function AssignmentsPage() {
     (byId.get(a.evaluateeId)?.name ?? '').localeCompare(byId.get(b.evaluateeId)?.name ?? ''))
   const alreadyAssigned = new Set(currentAssignments.map((assignment) => assignment.evaluateeId))
   const availableLeaders = leaders.filter((leader) => leader.id !== evaluatorId && !alreadyAssigned.has(leader.id))
+  const mappingUpdates = mapping?.assignments.filter(({ updatesExisting }) => updatesExisting).length ?? 0
 
   const openPanel = (next: 'manual' | 'details', opener: HTMLButtonElement, id = '') => {
     openerRef.current = opener
@@ -283,9 +284,11 @@ export function AssignmentsPage() {
           <DialogContent className="max-h-[90dvh] max-w-3xl overflow-y-auto">
             <DialogHeader>
               <DialogTitle>Review 360 Feedback mapping</DialogTitle>
-              <DialogDescription>The employee on each row assesses the people listed in the Superior, Direct Reports, and Peers columns. Existing assignments keep their answers when their relationship is updated.</DialogDescription>
+              <DialogDescription>The employee on each row assesses the people listed in the Superior, Direct Reports, and Peers columns. This import adds new assignments and updates existing relationships. Saved answers and assignments outside this workbook are kept.</DialogDescription>
             </DialogHeader>
-            <p className="text-sm font-medium text-slate-900">{mapping.assignments.length} ready to import · {mapping.skipped.length} skipped</p>
+            <p className="text-sm font-medium text-slate-900">
+              {mapping.assignments.length - mappingUpdates} to add · {mappingUpdates} to update · {mapping.unchanged} unchanged · {mapping.skipped.length} skipped
+            </p>
             {mapping.newEmployees.length > 0 && (
               <details className="rounded-md border p-3 text-sm text-slate-700">
                 <summary className="cursor-pointer font-medium">{mapping.newEmployees.length} new employees will be added to Unassigned</summary>

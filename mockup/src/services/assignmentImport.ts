@@ -30,6 +30,7 @@ const evaluateeRelationship = (key: string): EvaluateeRelationship | undefined =
 
 export interface MappingPreview extends FeedbackMappingInput {
   assignments: MappingAssignment[]
+  unchanged: number
   skipped: Array<{ row: number; column: string; reason: string }>
 }
 
@@ -60,7 +61,7 @@ export function readAssignmentImport(rows: SpreadsheetRow[], employees: Employee
     throw new Error('Use Name or Nama and Email with Superior, Direct Reports or Peers, or use Evaluator Email and Evaluatee Email.')
   }
 
-  const preview: MappingPreview = { newEmployees: [], assignments: [], skipped: [] }
+  const preview: MappingPreview = { newEmployees: [], assignments: [], unchanged: 0, skipped: [] }
   for (const row of rows) {
     const email = normaliseEmail(cellText(row[emailColumn]))
     const name = cellText(row[nameColumn])
@@ -140,7 +141,7 @@ export function readAssignmentImport(rows: SpreadsheetRow[], employees: Employee
   for (const [key, assignment] of seen) {
     if (!assignment) continue
     if (saved.get(key)?.relationship === assignment.relationship) {
-      preview.skipped.push({ row: assignment.row, column: assignment.column, reason: `${assignment.evaluateeName} is already assigned with this relationship.` })
+      preview.unchanged += 1
     } else {
       preview.assignments.push(assignment)
     }
