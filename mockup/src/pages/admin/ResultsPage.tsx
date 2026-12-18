@@ -109,7 +109,7 @@ export function ResultsPage() {
                   aria-current={l.leader.id === selectedId ? 'page' : undefined}
                   className={cn(
                     'flex min-h-14 shrink-0 items-center gap-3 rounded-lg px-3 py-2 transition-colors',
-                    l.leader.id === selectedId ? 'bg-teal-50 text-teal-900' : 'text-slate-800 hover:bg-slate-50',
+                    l.leader.id === selectedId ? 'bg-accent text-accent-foreground' : 'text-slate-800 hover:bg-slate-50',
                   )}
                 >
                   <EmployeeAvatar name={l.leader.name} size="sm" />

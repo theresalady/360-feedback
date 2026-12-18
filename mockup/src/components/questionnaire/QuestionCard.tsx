@@ -27,7 +27,7 @@ export function QuestionCard({ question, number, scale, value, onChange, readOnl
       <div className="flex items-start gap-4">
         <span
           aria-hidden="true"
-          className={cn('tabular mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-sm font-semibold', answered ? 'bg-teal-700 text-white' : 'bg-slate-100 text-slate-700')}
+          className={cn('tabular mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-sm font-semibold', answered ? 'bg-primary text-white' : 'bg-slate-100 text-slate-700')}
         >
           {answered ? <Check className="h-4 w-4" /> : number}
         </span>
@@ -44,7 +44,7 @@ export function QuestionCard({ question, number, scale, value, onChange, readOnl
 
           {question.behavioralExamples.length > 0 && (
             <Collapsible>
-              <CollapsibleTrigger className="group inline-flex min-h-9 items-center gap-1.5 rounded-md text-sm font-medium text-teal-800 hover:text-teal-900">
+              <CollapsibleTrigger className="group inline-flex min-h-9 items-center gap-1.5 rounded-md text-sm font-medium text-accent-foreground hover:text-primary-hover">
                 <ChevronDown className="h-4 w-4 transition-transform group-data-[state=open]:rotate-180" aria-hidden="true" />
                 Contoh perilaku ({question.behavioralExamples.length})
               </CollapsibleTrigger>
@@ -52,7 +52,7 @@ export function QuestionCard({ question, number, scale, value, onChange, readOnl
                 <ul className="mt-2 grid gap-x-6 gap-y-1.5 rounded-lg bg-slate-50 p-4 text-sm text-slate-700 sm:grid-cols-2">
                   {question.behavioralExamples.map((example) => (
                     <li key={example} className="flex items-start gap-2">
-                      <span className="mt-2 h-1 w-1 shrink-0 rounded-full bg-teal-700" aria-hidden="true" />
+                      <span className="mt-2 h-1 w-1 shrink-0 rounded-full bg-primary" aria-hidden="true" />
                       {example}
                     </li>
                   ))}
@@ -73,8 +73,8 @@ export function QuestionCard({ question, number, scale, value, onChange, readOnl
                       className={cn(
                         'relative flex min-h-14 items-center gap-3 rounded-lg border px-3.5 py-3 transition-colors sm:min-h-[104px] sm:flex-col sm:items-start sm:justify-between sm:gap-2',
                         'has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring has-[:focus-visible]:ring-offset-2',
-                        selected ? 'border-teal-700 bg-teal-700 text-white shadow-sm' : 'border-slate-300 bg-white text-slate-800',
-                        !readOnly && !selected && 'cursor-pointer hover:border-teal-600 hover:bg-teal-50/60',
+                        selected ? 'border-primary bg-primary text-white shadow-sm' : 'border-slate-300 bg-white text-slate-800',
+                        !readOnly && !selected && 'cursor-pointer hover:border-primary/60 hover:bg-accent/60',
                         readOnly && !selected && 'opacity-60',
                       )}
                     >

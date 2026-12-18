@@ -48,7 +48,7 @@ export function LeaderHeatmap({ leaders, competencies, linkToReports }: {
                 <tr key={l.leader.id} className="group">
                   <th scope="row" className="sticky left-0 z-10 bg-white py-1 pr-3 text-left font-normal">
                     {linkToReports ? (
-                      <Link to={`/admin/results/${l.leader.id}`} className="flex items-center gap-2.5 rounded-md py-1 hover:text-teal-800">{profile}</Link>
+                      <Link to={`/admin/results/${l.leader.id}`} className="flex items-center gap-2.5 rounded-md py-1 hover:text-primary">{profile}</Link>
                     ) : <div className="flex items-center gap-2.5 py-1">{profile}</div>}
                   </th>
                   <td className="tabular text-center text-slate-700">

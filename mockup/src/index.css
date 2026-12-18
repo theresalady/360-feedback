@@ -5,25 +5,27 @@
 
 @layer base {
   :root {
-    --background: 210 40% 98%;
+    --background: 350 25% 98%;
     --foreground: 222 47% 11%;
     --card: 0 0% 100%;
     --card-foreground: 222 47% 11%;
     --popover: 0 0% 100%;
     --popover-foreground: 222 47% 11%;
-    --primary: 175 77% 26%; /* teal-700 */
+    --primary: 121 15 29; /* #790F1D */
+    --primary-hover: 99 12 23;
     --primary-foreground: 0 0% 100%;
-    --secondary: 210 40% 96%;
+    --secondary: 350 19% 95%;
     --secondary-foreground: 222 47% 11%;
-    --muted: 210 40% 96%;
+    --muted: 350 19% 95%;
     --muted-foreground: 215 19% 35%; /* slate-600: AA on white */
-    --accent: 166 76% 97%;
-    --accent-foreground: 175 84% 20%;
+    --accent: 251 240 242;
+    --accent-foreground: 92 11 23;
+    --accent-border: 239 203 208;
     --destructive: 0 72% 45%;
     --destructive-foreground: 0 0% 100%;
-    --border: 214 32% 91%;
-    --input: 214 24% 82%;
-    --ring: 175 77% 26%;
+    --border: 350 18% 90%;
+    --input: 350 14% 82%;
+    --ring: var(--primary);
     --radius: 0.625rem;
   }
   * { @apply border-border; }

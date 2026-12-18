@@ -14,7 +14,7 @@ export const initials = (name: string) =>
     .join('')
 
 const AVATAR_TONES = [
-  'bg-teal-100 text-teal-800',
+  'bg-primary/15 text-accent-foreground',
   'bg-emerald-100 text-emerald-800',
   'bg-sky-100 text-sky-800',
   'bg-amber-100 text-amber-900',

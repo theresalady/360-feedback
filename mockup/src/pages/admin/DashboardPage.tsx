@@ -112,7 +112,7 @@ export function DashboardPage() {
       <Card>
         <dl className="grid grid-cols-2 divide-slate-200 md:grid-cols-3 xl:grid-cols-6 xl:divide-x">
           {metrics.map((m, i) => (
-            <div key={m.label} className={cn('p-5', i === metrics.length - 1 && 'bg-teal-50/60 xl:rounded-r-xl')}>
+            <div key={m.label} className={cn('p-5', i === metrics.length - 1 && 'bg-accent/60 xl:rounded-r-xl')}>
               <dt className="text-xs font-medium text-slate-600">{m.label}</dt>
               <dd className="tabular mt-1 text-[28px] font-semibold leading-none tracking-tight text-slate-900">{m.value}</dd>
               <dd className="mt-1.5 text-xs text-slate-600">{m.hint}</dd>
@@ -189,7 +189,7 @@ export function DashboardPage() {
           <ul className="space-y-3">
             {[...view.leaders].sort((a, b) => (a.completion.rate ?? 0) - (b.completion.rate ?? 0)).map((l) => (
               <li key={l.leader.id} className="grid grid-cols-[minmax(0,1fr)_90px_44px] items-center gap-3 text-sm">
-                <Link to={`/admin/results/${l.leader.id}`} className="truncate rounded font-medium text-slate-800 hover:text-teal-800">
+                <Link to={`/admin/results/${l.leader.id}`} className="truncate rounded font-medium text-slate-800 hover:text-primary">
                   {l.leader.name}
                 </Link>
                 <StackedProgress completion={l.completion} label={l.leader.name} />

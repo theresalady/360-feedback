@@ -135,7 +135,7 @@ export function AssessmentFormPage() {
       </div>
 
       {!locked && (
-        <aside className="flex items-start gap-3 rounded-xl border border-teal-200 bg-teal-50 p-4 text-sm text-teal-950">
+        <aside className="flex items-start gap-3 rounded-xl border border-accent-border bg-accent p-4 text-sm text-accent-foreground">
           <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0" aria-hidden="true" />
           <div>
             <p className="font-semibold">Reports omit your name and email</p>

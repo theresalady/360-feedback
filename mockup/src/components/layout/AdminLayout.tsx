@@ -72,7 +72,7 @@ function SidebarNav({ collapsed, onNavigate }: { collapsed: boolean; onNavigate?
                   cn(
                     'flex h-10 items-center gap-3 rounded-md px-3 text-sm font-medium transition-colors',
                     collapsed && 'justify-center px-0',
-                    isActive ? 'bg-teal-50 text-teal-900' : 'text-slate-700 hover:bg-slate-100 hover:text-slate-900',
+                    isActive ? 'bg-accent text-accent-foreground' : 'text-slate-700 hover:bg-slate-100 hover:text-slate-900',
                   )
                 }
               >

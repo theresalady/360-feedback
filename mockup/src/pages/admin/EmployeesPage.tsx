@@ -209,7 +209,7 @@ function ImportDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (o:
             type="button"
             disabled={busy}
             onClick={() => inputRef.current?.click()}
-            className="flex w-full flex-col items-center gap-2 rounded-xl border border-dashed border-slate-300 px-4 py-8 text-center hover:border-teal-600 hover:bg-teal-50/40"
+            className="flex w-full flex-col items-center gap-2 rounded-xl border border-dashed border-slate-300 px-4 py-8 text-center hover:border-primary/60 hover:bg-accent/40"
           >
             <FileUp className="h-6 w-6 text-slate-600" aria-hidden="true" />
             {rows ? (

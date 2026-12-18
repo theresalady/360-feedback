@@ -39,13 +39,13 @@ export function LandingPage() {
       </p>
       <div className="mt-8 grid gap-4 sm:grid-cols-2">
         {portals.map((p) => (
-          <Link key={p.to} to={p.to} className="group flex flex-col gap-3 rounded-xl border bg-white p-6 shadow-card transition-colors hover:border-teal-600">
-            <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-teal-50 text-teal-800">
+          <Link key={p.to} to={p.to} className="group flex flex-col gap-3 rounded-xl border bg-white p-6 shadow-card transition-colors hover:border-primary/60">
+            <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-accent text-accent-foreground">
               <p.icon className="h-5 w-5" aria-hidden="true" />
             </span>
             <span className="text-lg font-semibold tracking-tight text-slate-900">{p.title}</span>
             <span className="text-sm leading-relaxed text-slate-600">{p.text}</span>
-            <span className="mt-auto inline-flex items-center gap-1.5 pt-2 text-sm font-semibold text-teal-800">
+            <span className="mt-auto inline-flex items-center gap-1.5 pt-2 text-sm font-semibold text-accent-foreground">
               {p.cta} <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
             </span>
           </Link>

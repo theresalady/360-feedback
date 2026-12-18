@@ -250,7 +250,7 @@ export function AssignmentsPage() {
                     aria-haspopup="dialog"
                     disabled={busy !== null}
                     onClick={(event) => openPanel('details', event.currentTarget, evaluator.id)}
-                    className={cn(evaluatorColumns, 'group w-full py-3 text-left transition-colors hover:bg-teal-50/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-teal-700')}
+                    className={cn(evaluatorColumns, 'group w-full py-3 text-left transition-colors hover:bg-accent/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring')}
                   >
                     <span className="flex min-w-0 items-center gap-3">
                       <EmployeeAvatar name={evaluator.name} size="sm" />
@@ -265,10 +265,10 @@ export function AssignmentsPage() {
                     <span className="hidden items-center gap-2.5 sm:flex">
                       <span className="tabular text-sm text-slate-700">{completed} / {assignments.length}<span className="sr-only"> completed</span></span>
                       <span className="h-1.5 w-16 overflow-hidden rounded-full bg-slate-200" aria-hidden="true">
-                        <span className="block h-full rounded-full bg-teal-600" style={{ width: `${(completed / assignments.length) * 100}%` }} />
+                        <span className="block h-full rounded-full bg-primary" style={{ width: `${(completed / assignments.length) * 100}%` }} />
                       </span>
                     </span>
-                    <ChevronRight aria-hidden="true" className="h-4 w-4 text-slate-500 group-hover:text-teal-700" />
+                    <ChevronRight aria-hidden="true" className="h-4 w-4 text-slate-500 group-hover:text-primary" />
                   </button>
                 </li>
               ))}
@@ -474,7 +474,7 @@ export function AssignmentsPage() {
                           <label className="flex min-h-11 cursor-pointer items-center gap-3 rounded-md px-2 py-1.5 text-sm hover:bg-slate-50">
                             <input
                               type="checkbox"
-                              className="h-4 w-4 rounded border-slate-400 accent-teal-700"
+                              className="h-4 w-4 rounded border-slate-400 accent-primary"
                               checked={selected.includes(leader.id)}
                               onChange={(event) => {
                                 const checked = event.target.checked

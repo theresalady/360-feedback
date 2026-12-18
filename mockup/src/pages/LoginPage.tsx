@@ -77,7 +77,7 @@ function EmployeeForm() {
         <div className="rounded-lg border border-dashed border-slate-300 p-3">
           <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-600">Demo emails</p>
           {demoAccounts.map((e) => (
-            <button key={e.id} type="button" className="block min-h-10 w-full rounded-md px-2 text-left text-sm font-medium text-teal-800 hover:bg-slate-100" onClick={() => setValue('email', e.email, { shouldValidate: true })}>
+            <button key={e.id} type="button" className="block min-h-10 w-full rounded-md px-2 text-left text-sm font-medium text-accent-foreground hover:bg-slate-100" onClick={() => setValue('email', e.email, { shouldValidate: true })}>
               {e.email}
             </button>
           ))}
